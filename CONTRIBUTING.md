@@ -28,6 +28,13 @@ python -m http.server 8000 --bind 127.0.0.1 --directory "<ruta-impresa>"
 
 Abrí <http://localhost:8000>. Deberías ver un aviso **DEMO · Datos sintéticos** y el tablero. El gráfico carga Plotly desde una CDN; la simulación no consulta BYMA ni envía mensajes a Telegram.
 
+### Probá un bróker ficticio y descargá el CSV
+
+1. En la demo local, buscá **¿Conviene?** y, en **Costos de la caución**, elegí **Otro bróker (manual)**. Este ejemplo no es un perfil real ni una tarifa vigente.
+2. Ingresá **0,60** en arancel anual, **0,03** en derechos y garantías cada 90 días y **10** en IVA. Los tres valores son porcentajes; dejá tildado **El arancel no incluye IVA** para aplicarlo a arancel y derechos. Si un cargo no aplica, ingresá `0`.
+3. Con la muestra de **30 días al 28,70 % TNA**, verificá **2,36 % bruto** frente a **2,29 % neto** a 30 días. Ambos son ejemplos de la simulación.
+4. Presioná **Descargar CSV**. El archivo `caucionar-comparacion-demo.csv` contiene las filas y los rendimientos visibles, marcados como datos sintéticos. Usa comas como separador y punto decimal; si tu planilla muestra una sola columna, importalo como UTF-8 indicando la coma. No exporta los porcentajes que ingresaste.
+
 ## 2. Elegí un aporte chico y verificable
 
 - **Probar el arranque desde cero.** Usá un clon limpio. Si una instrucción no funciona en tu sistema, indicá qué comando falló y proponé la corrección.

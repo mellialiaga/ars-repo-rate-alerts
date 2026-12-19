@@ -207,7 +207,7 @@ def main():
         'DEMO · Datos sintéticos: no son cotizaciones de BYMA.</aside>\n'
     )
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
-        f.write(before + body + banner + after)
+        f.write(before + '<body data-demo="synthetic">' + banner + after)
     os.makedirs(os.path.join(out, "data"), exist_ok=True)
     for f in ("dashboard.json", "state.json", "benchmarks.json"):
         p = os.path.join("docs", "data", f)
