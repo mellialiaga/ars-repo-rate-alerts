@@ -701,11 +701,16 @@ def send_daily_summary(state, users, rows, cmp, today=None, *, bench=None, decis
     if done.get("date") != today:
         done = {"date": today, "chats": []}
     targets = {str(u.get("chat_id")) for u in users if u.get("chat_id")} - set(done["chats"])
+    status = vigencia.format_status(TERMS, decision or {}, latest_observations(rows), now_utc())
     def for_user(user):
-        if not decision or not bench:
-            return text + ("\n\n" + vigencia.NO_CURRENT if decision == {} else "")
+        if decision is None:
+            return text
+        if not decision:
+            return status + "\n\n" + vigencia.NO_CURRENT
+        if not bench:
+            return status + "\n\nNo hay referencias de plazo fijo o inflación para comparar."
         cfg = calculadora.config_costos(state, bench.get("brokers_caucion") or [], user.get("chat_id"))
-        return text + "\n\n" + comparacion.format_summary_net(decision, bench, cfg)
+        return status + "\n\n" + comparacion.format_summary_net(decision, bench, cfg) + "\n\n<b>Histórico de la rueda</b>\n" + text
 
     res = broadcast(users, for_user, only=targets)
     done["chats"] = sorted(set(done["chats"]) | {c for c, ok in res.items() if ok})
@@ -733,7 +738,8 @@ def send_source_outage_notice(state, users, rows, today):
                    if r["term"] in TERMS and to_ar(r["ts"]).date().isoformat() == today]
     last = f" Última lectura guardada: {max(today_times):%H:%M} (AR)." if today_times else ""
     text = ("⚠️ <b>Cauciones: BYMA no respondió</b>\nNo pude confirmar una tasa actual."
-            f"{last} Consultá la tasa en tu bróker antes del cierre.")
+            f"{last} Consultá la tasa en tu bróker antes del cierre.\n\n"
+            + vigencia.format_status(TERMS, {}, latest_observations(rows), now_utc()))
     results = broadcast(users, lambda _u: text, only=targets)
     done["chats"] = sorted(set(done["chats"]) | {c for c, ok in results.items() if ok})
     state["outage_notice_delivered"] = done
@@ -1120,16 +1126,14 @@ def process_commands(state, users, obs, band_1d, rows, cmp, now_iso=None, observ
     @comandos.con_chat
     def h_comparar(args, chat_id=None):
         exactas = decision()
+        status = vigencia.format_status(TERMS, exactas, obs, now_utc())
         if not exactas:
-            return with_dashboard(vigencia.NO_CURRENT)
+            return with_dashboard(status + "\n\n" + vigencia.NO_CURRENT)
         if not bench:
-            return with_dashboard("No hay referencias de plazo fijo o inflación para comparar.")
+            return with_dashboard(status + "\n\nNo hay referencias de plazo fijo o inflación para comparar.")
         monto = calculadora.monto_de_usuario(state, chat_id, users)
-        missing = [t for t in TERMS if t not in exactas]
-        omitted = "\n\nSin tasa reciente para el plazo exacto: " + ", ".join(missing) + "." if missing else ""
-        return with_dashboard(comparacion.format_conviene(
-            exactas, bench, costos(chat_id), monto,
-            _cuando({t: obs[t] for t in exactas}, now_iso)) + omitted)
+        return with_dashboard(status + "\n\n" + comparacion.format_conviene(
+            exactas, bench, costos(chat_id), monto))
 
     @comandos.con_chat
     def h_comision(args, chat_id=None):

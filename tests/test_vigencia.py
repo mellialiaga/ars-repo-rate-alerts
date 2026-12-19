@@ -58,3 +58,29 @@ class Telegram(unittest.TestCase):
         self.assertIn("Bull Market", delivered["101"])
         self.assertIn("2,00% anual", delivered["202"])
         self.assertIn("Proyección neta", delivered["101"])
+
+
+    def test_compare_shows_exact_freshness_dates_and_bull_market(self):
+        from unittest.mock import patch
+        import caucion_alerta as bot
+
+        now = datetime(2026, 12, 18, 19, 10, tzinfo=timezone.utc)
+        stamp = now.isoformat()
+        old = (now - timedelta(minutes=14)).isoformat()
+        obs = {"1D": {"timestamp": stamp, "tna": 20.2},
+               "7D": {"timestamp": old, "tna": 99.9},
+               "30D": {"timestamp": stamp, "tna": 20.4}}
+        updates = [{"update_id": 1, "message": {"chat": {"id": 101}, "text": "/comparar"}}]
+        with patch.object(bot, "now_utc", return_value=now), \
+             patch.object(bot.comandos, "fetch_updates", return_value=updates), \
+             patch.object(bot, "send_telegram", return_value=True) as send:
+            bot.process_commands({"comisiones_por_chat": {"101": {"broker": "bullmarket"}}},
+                                 [{"chat_id": "101"}], obs, None, [], None, stamp, {"30D": 31},
+                                 bench={"plazo_fijo": {"tna_promedio": 19}})
+        text = send.call_args.args[2]
+        self.assertIn("20,20% TNA · lectura 18/12 16:10 (AR)", text)
+        self.assertIn("<b>7D</b>: Sin tasa vigente · última lectura 18/12 15:56 (AR)", text)
+        self.assertIn("<b>30D</b>: Sin tasa vigente", text)
+        self.assertIn("Bull Market", text)
+        self.assertIn("TNA neta", text)
+        self.assertNotIn("99,90", text)
