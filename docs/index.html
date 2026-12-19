@@ -284,6 +284,7 @@
             <label><input id="cmpFeeVat" type="checkbox" checked> El arancel no incluye IVA</label>
           </fieldset>
           <div id="cmpBox" aria-live="polite">Sin datos de comparación.</div>
+          <button id="cmpDownload" type="button" disabled style="margin-top:10px;">Descargar CSV</button>
         </div>
 
         <div class="card span-12">
@@ -385,7 +386,10 @@
         { displayModeBar: false, responsive: true });
     }
 
-    const COMPARISON_PREF = "caucionar-comparacion-v1";
+    const syntheticDemo = document.body.dataset.demo === "synthetic";
+    const COMPARISON_PREF = "caucionar-comparacion-v1" + (syntheticDemo ? "-demo" : "");
+    let demoComparisonTime = NaN;
+    const comparisonNow = () => Number.isFinite(demoComparisonTime) ? demoComparisonTime : Date.now();
     const BULL_COSTS = {fee: 1, market: 0.045, vat: 21, feeVat: true};
     let latestComparison, latestMarket, comparisonUnavailable = true;
     let comparisonPrefs = {};
@@ -424,12 +428,34 @@
         && Number.isFinite(market["last_" + term.toLowerCase()]);
     }
 
-    function renderComparison(cmp, marketState = latestMarket, unavailable = comparisonUnavailable, now = Date.now()) {
+    function downloadComparisonCsv(rows) {
+      const headers = ["Opción", "Plazo (días)", "TNA (%)", "Bruto a 30 días (%)",
+        "Neto a 30 días (%)", "Base de comparación", "Vs. plazo fijo (p.p.)", "Rendimiento real (%)", "Tipo de dato"];
+      const numeric = value => Number.isFinite(value) ? value.toFixed(2) : "";
+      // All text fields are fixed labels; numbers come from the visible comparison.
+      const cells = rows.map(({days, tna, gross, net, vs, real}) => [
+        "Caución BYMA", days, numeric(tna), numeric(gross), numeric(net),
+        net == null ? "bruto" : "neto", numeric(vs), numeric(real),
+        syntheticDemo ? "DEMO: datos sintéticos" : "Lectura de mercado",
+      ]);
+      const csv = [headers, ...cells].map(row => row.join(",")).join("\r\n") + "\r\n";
+      const url = URL.createObjectURL(new Blob(["\uFEFF", csv], {type: "text/csv;charset=utf-8"}));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = syntheticDemo ? "caucionar-comparacion-demo.csv" : "caucionar-comparacion.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderComparison(cmp, marketState = latestMarket, unavailable = comparisonUnavailable, now = comparisonNow()) {
       latestComparison = cmp;
       latestMarket = marketState;
       comparisonUnavailable = unavailable;
       const id = (name) => document.getElementById(name);
-      const box = id("cmpBox"), profile = id("cmpProfile");
+      const box = id("cmpBox"), profile = id("cmpProfile"), download = id("cmpDownload");
+      download.disabled = true;
       const fee = id("cmpFee"), market = id("cmpMarket"), vat = id("cmpVat");
       const feeVat = id("cmpFeeVat");
       if (!profile.dataset.wired) {
@@ -446,6 +472,11 @@
           catch (_) { /* Keep the in-memory choice. */ }
           renderComparison(latestComparison);
         }));
+        download.addEventListener("click", () => {
+          // Recheck freshness at the time of the click, not only at page refresh.
+          const currentRows = renderComparison(latestComparison);
+          if (currentRows?.length) downloadComparisonCsv(currentRows);
+        });
         profile.dataset.wired = "1";
       }
 
@@ -467,21 +498,24 @@
       const infl = Number.isFinite(cmp.inflacion_mensual) && cmp.inflacion_mensual > -100 ? cmp.inflacion_mensual : null;
       const inflRef = /^\d{4}-\d{2}/.test(cmp.inflacion_fecha || "")
         ? " (dato " + cmp.inflacion_fecha.slice(5, 7) + "/" + cmp.inflacion_fecha.slice(0, 4) + ")" : "";
-      const rows = cmp.rows.map(r => {
+      const comparisonRows = cmp.rows.flatMap(r => {
         const term = /^(\d{1,2})D$/i.exec(r.term);
         const days = term ? Number(term[1]) : 0;
-        if (days < 1 || days > 30 || !comparableRate(r.term, marketState, unavailable, now) || r.tna !== marketState["last_" + r.term.toLowerCase()]) return "";
+        if (days < 1 || days > 30 || !comparableRate(r.term, marketState, unavailable, now) || r.tna !== marketState["last_" + r.term.toLowerCase()]) return [];
         const gross = monthlyNet(r.tna, days, {fee: 0, market: 0, vat: 0});
         const net = costs ? monthlyNet(r.tna, days, costs) : null;
         const base = net ?? gross;
         const vs = pf == null ? null : base - pf;
         const real = infl == null ? null : ((1 + base / 100) / (1 + infl / 100) - 1) * 100;
-        return `<tr><td><b>${days}D</b> ${fmtPct(r.tna)} TNA</td>
+        return [{days, tna: r.tna, gross, net, vs, real}];
+      });
+      if (!comparisonRows.length) { box.textContent = noRates; return; }
+      const rows = comparisonRows.map(({days, tna, gross, net, vs, real}) =>
+        `<tr><td><b>${days}D</b> ${fmtPct(tna)} TNA</td>
           <td>${fmtPct(gross)}</td>${costs ? "<td>" + fmtPct(net) + "</td>" : ""}
           <td class="${cls(vs)}">${vs == null ? "—" : sig(vs) + " pts"}</td>
-          <td class="${cls(real)}">${fmtPct(real)}</td></tr>`;
-      }).join("");
-      if (!rows) { box.textContent = noRates; return; }
+          <td class="${cls(real)}">${fmtPct(real)}</td></tr>`
+      ).join("");
       const basis = costs ? "neto" : "bruto";
       const feeNote = profile.value === "bull"
         ? '<a href="https://bullmarket.com.ar/aranceles/" target="_blank" rel="noopener noreferrer">Bull Market</a>: referencia sin mínimo, arancel anual aprox. 1%, derecho de mercado 0,045% cada 90 días e IVA 21%; confirmá tu tarifa.'
@@ -497,6 +531,8 @@
           ${feeNote} Proyección a tasa constante, con costos en cada renovación y último tramo prorrateado.
           Solo plazos exactos con lectura de la rueda y menos de 25 min. No incluye impuestos sobre la ganancia. Referencias de plazo fijo e inflación: ArgentinaDatos.
         </div>`;
+      download.disabled = false;
+      return comparisonRows;
     }
 
     function plotSpread(spread) {
@@ -609,7 +645,11 @@
       if (fetchFailed) parts.push("No se pudo actualizar el tablero; se muestran los últimos datos cargados");
       document.getElementById("subtitle").textContent = parts.join(" · ");
 
-      renderComparison(payload.comparison, {...k, quality}, unavailable, now);
+      // Only the HTML generated by scripts/simular.py has the synthetic marker.
+      // Replay the sample at its simulated time so the demo works on any day.
+      demoComparisonTime = syntheticDemo ? checkedTime : NaN;
+      renderComparison(payload.comparison, {...k, quality}, unavailable,
+        Number.isFinite(demoComparisonTime) ? demoComparisonTime : now);
       const latest = k.updated_at ? Date.parse(k.updated_at) : NaN;
       for (const term of ["1D", "7D", "30D"]) {
         const rate = k[`last_${term.toLowerCase()}`] ?? payload.data?.last?.[term];
