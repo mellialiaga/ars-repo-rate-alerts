@@ -283,6 +283,7 @@
             <label>IVA <input id="cmpVat" inputmode="decimal" size="6"></label>
             <label><input id="cmpFeeVat" type="checkbox" checked> El arancel no incluye IVA</label>
           </fieldset>
+          <div id="cmpStatus" class="hint" style="white-space:pre-line;margin-bottom:10px"></div>
           <div id="cmpBox" aria-live="polite">Sin datos de comparación.</div>
           <button id="cmpDownload" type="button" disabled style="margin-top:10px;">Descargar CSV</button>
         </div>
@@ -428,6 +429,25 @@
         && Number.isFinite(market["last_" + term.toLowerCase()]);
     }
 
+    const readingTimeAR = new Intl.DateTimeFormat("es-AR", {
+      day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+      hourCycle: "h23", timeZone: "America/Argentina/Buenos_Aires",
+    });
+
+    function comparisonStatus(terms, active, market, now) {
+      return ["Vigencia BYMA por plazo", ...terms.map(term => {
+        const stamp = Date.parse(market?.as_of?.[term]);
+        const when = Number.isFinite(stamp) && stamp <= now ? readingTimeAR.format(stamp) : "";
+        if (active.has(term)) {
+          const tna = market["last_" + term.toLowerCase()].toLocaleString("es-AR", {
+            minimumFractionDigits: 2, maximumFractionDigits: 2,
+          });
+          return `${term}: ${tna}% TNA${when ? " · lectura " + when + " (AR)" : ""}`;
+        }
+        return `${term}: Sin tasa vigente${when ? " · última lectura " + when + " (AR)" : ""}`;
+      })].join("\n");
+    }
+
     function downloadComparisonCsv(rows) {
       const headers = ["Opción", "Plazo (días)", "TNA (%)", "Bruto a 30 días (%)",
         "Neto a 30 días (%)", "Base de comparación", "Vs. plazo fijo (p.p.)", "Rendimiento real (%)", "Tipo de dato"];
@@ -456,6 +476,9 @@
       const id = (name) => document.getElementById(name);
       const box = id("cmpBox"), profile = id("cmpProfile"), download = id("cmpDownload");
       download.disabled = true;
+      const terms = marketState?.terms || ["1D", "7D", "30D"];
+      const active = new Set(terms.filter(term => comparableRate(term, marketState, unavailable, now)));
+      id("cmpStatus").textContent = comparisonStatus(terms, active, marketState, now);
       const fee = id("cmpFee"), market = id("cmpMarket"), vat = id("cmpVat");
       const feeVat = id("cmpFeeVat");
       if (!profile.dataset.wired) {
@@ -501,7 +524,7 @@
       const comparisonRows = cmp.rows.flatMap(r => {
         const term = /^(\d{1,2})D$/i.exec(r.term);
         const days = term ? Number(term[1]) : 0;
-        if (days < 1 || days > 30 || !comparableRate(r.term, marketState, unavailable, now) || r.tna !== marketState["last_" + r.term.toLowerCase()]) return [];
+        if (days < 1 || days > 30 || !active.has(r.term) || r.tna !== marketState["last_" + r.term.toLowerCase()]) return [];
         const gross = monthlyNet(r.tna, days, {fee: 0, market: 0, vat: 0});
         const net = costs ? monthlyNet(r.tna, days, costs) : null;
         const base = net ?? gross;

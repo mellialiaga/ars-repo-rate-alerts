@@ -13,6 +13,7 @@ const saved = {};
 const ctx = vm.createContext({
   Date: class extends Date { static now() { return now; } },
   STALE_AFTER_MS: 25 * 60000,
+  syntheticDemo: false, comparisonNow: () => now,
   market: {quality: "ok", as_of: {"1D": stamp, "7D": stamp}, last_1d: 20.2, last_7d: 21.3},
   fmtPct: x => x == null ? "—" : x.toFixed(2) + "%",
   localStorage: {getItem: key => saved[key], setItem: (key, value) => {saved[key] = value;}},
@@ -24,6 +25,8 @@ const ctx = vm.createContext({
 });
 vm.runInContext(part + "\nrenderComparison(payload, market, false);", ctx);
 assert.match(elements.cmpBox.innerHTML, /Bruto 30d/);
+assert.match(elements.cmpStatus.textContent, /1D: 20,20% TNA · lectura 18\/12.*16:05/);
+assert.match(elements.cmpStatus.textContent, /30D: Sin tasa vigente/);
 assert.doesNotMatch(elements.cmpBox.innerHTML, /Neto 30d/);
 elements.cmpProfile.value = "bull";
 elements.cmpProfile.change();
@@ -49,9 +52,12 @@ elements.cmpProfile.value = "gross";
 elements.cmpProfile.change();
 vm.runInContext("renderComparison(payload, {...market, observed_terms: {'1D': 3}}, false)", ctx);
 assert.doesNotMatch(elements.cmpBox.innerHTML, /<b>1D/);
+assert.match(elements.cmpStatus.textContent, /1D: Sin tasa vigente · última lectura 18\/12.*16:05/);
 assert.match(elements.cmpBox.innerHTML, /<b>7D/);
 vm.runInContext("renderComparison(payload, market, false, Date.now() + 25 * 60000)", ctx);
 assert.match(elements.cmpBox.textContent, /Sin tasas BYMA recientes/);
+assert.doesNotMatch(elements.cmpStatus.textContent, /% TNA/);
 vm.runInContext("renderComparison(payload, market, true)", ctx);
 assert.match(elements.cmpBox.textContent, /Sin tasas BYMA recientes/);
+assert.doesNotMatch(elements.cmpStatus.textContent, /% TNA/);
 console.log("Comparador web: bruto, Bull Market, manual inválido/válido y refresco verificados.");
