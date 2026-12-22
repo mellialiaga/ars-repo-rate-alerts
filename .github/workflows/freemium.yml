@@ -1,0 +1,44 @@
+name: Freemium (prototipo)
+
+# Solo pruebas: no publica nada ni usa secretos.
+on:
+  pull_request:
+    paths:
+      - "freemium/**"
+      - ".github/workflows/freemium.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Lógica de planes y página (node)
+        run: node --test freemium/tests/*.test.mjs
+      - name: Script de carga inicial (python)
+        run: python -m unittest discover -s freemium/tests -v
+      - name: Migración y Row Level Security (Postgres)
+        run: bash freemium/tests/rls.sh
