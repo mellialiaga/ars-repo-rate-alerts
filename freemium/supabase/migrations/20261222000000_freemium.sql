@@ -30,8 +30,10 @@ create policy "perfil propio: leer" on public.perfiles
 
 -- Sin políticas de insert/update/delete para usuarios: el perfil lo crea el
 -- trigger y el plan lo cambia solo service_role. Además se quitan los
--- permisos de escritura, por si alguien agrega una política por error.
-revoke insert, update, delete on public.perfiles from anon, authenticated;
+-- permisos de escritura (TRUNCATE incluido, que saltea RLS), por si alguien
+-- agrega una política por error.
+revoke all on public.perfiles from anon, authenticated;
+grant select on public.perfiles to authenticated;
 
 create or replace function public.crear_perfil()
 returns trigger
@@ -56,8 +58,16 @@ create trigger al_registrarse
   after insert on auth.users
   for each row execute function public.crear_perfil();
 
--- ¿El usuario que llama tiene plan pro vigente?
-create or replace function public.es_pro()
+-- La función del trigger no se llama a mano (ni por /rest/v1/rpc).
+revoke all on function public.crear_perfil() from public, anon, authenticated;
+
+-- ¿El usuario que llama tiene plan pro vigente? Vive en un esquema que la API
+-- no publica, así nadie la llama por /rest/v1/rpc; las políticas sí la usan.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create or replace function private.es_pro()
 returns boolean
 language sql
 stable
@@ -73,8 +83,8 @@ as $$
   );
 $$;
 
-revoke all on function public.es_pro() from public;
-grant execute on function public.es_pro() to authenticated;
+revoke all on function private.es_pro() from public, anon;
+grant execute on function private.es_pro() to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Tasas: la carga el bot (service_role); los usuarios solo leen
@@ -90,13 +100,14 @@ create table if not exists public.tasas (
 create index if not exists tasas_plazo_ts on public.tasas (plazo, ts desc);
 
 alter table public.tasas enable row level security;
-revoke insert, update, delete on public.tasas from anon, authenticated;
+revoke all on public.tasas from anon, authenticated;
+grant select on public.tasas to authenticated;
 
 drop policy if exists "tasas: free 30 días, pro todo" on public.tasas;
 create policy "tasas: free 30 días, pro todo" on public.tasas
   for select to authenticated
   using (
-    (select public.es_pro())
+    (select private.es_pro())
     or (plazo in ('1D', '7D') and ts >= now() - interval '30 days')
   );
 
@@ -116,6 +127,7 @@ create index if not exists alertas_usuario on public.alertas (usuario);
 
 alter table public.alertas enable row level security;
 revoke all on public.alertas from anon;
+revoke truncate, references, trigger on public.alertas from authenticated;
 
 drop policy if exists "alertas propias: leer" on public.alertas;
 create policy "alertas propias: leer" on public.alertas
@@ -125,13 +137,13 @@ create policy "alertas propias: leer" on public.alertas
 drop policy if exists "alertas propias: crear si es pro" on public.alertas;
 create policy "alertas propias: crear si es pro" on public.alertas
   for insert to authenticated
-  with check (usuario = (select auth.uid()) and (select public.es_pro()));
+  with check (usuario = (select auth.uid()) and (select private.es_pro()));
 
 drop policy if exists "alertas propias: cambiar si es pro" on public.alertas;
 create policy "alertas propias: cambiar si es pro" on public.alertas
   for update to authenticated
   using (usuario = (select auth.uid()))
-  with check (usuario = (select auth.uid()) and (select public.es_pro()));
+  with check (usuario = (select auth.uid()) and (select private.es_pro()));
 
 drop policy if exists "alertas propias: borrar" on public.alertas;
 create policy "alertas propias: borrar" on public.alertas

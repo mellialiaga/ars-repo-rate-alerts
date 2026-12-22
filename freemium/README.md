@@ -66,7 +66,7 @@ Mientras tanto, el plan Gratis puede seguir como hoy, sin cobrar.
 
 1. Crear el proyecto en Supabase.
 2. Crear el cliente OAuth en Google Cloud (tipo "Aplicación web"), con la URI de redirección `https://<id>.supabase.co/auth/v1/callback`, y armar la pantalla de consentimiento (nombre, mail de soporte, link a privacidad).
-3. Pegar el Client ID y el secreto en Supabase → Authentication → Sign In / Providers → Google, y cargar la URL de la página en Authentication → URL Configuration.
+3. Pegar el Client ID y el secreto en Supabase → Authentication → Sign In / Providers → Google, y cargar la URL de la página en Authentication → URL Configuration. Mientras la app de Google esté en modo de prueba, sumar las cuentas que van a probar en Google Auth Platform → Audience → Test users. Conviene apagar el proveedor Email en Supabase si solo se va a entrar con Google.
 4. Correr `supabase/migrations/20261222000000_freemium.sql` en el SQL Editor.
 5. Opcional: cargar el histórico con `python freemium/scripts/csv_a_sql.py docs/data/history.csv` y pegar el resultado en el SQL Editor.
 6. Copiar `web/config.example.js` como `web/config.js` con la URL y la clave **pública** del proyecto.

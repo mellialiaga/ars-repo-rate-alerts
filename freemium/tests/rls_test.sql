@@ -41,7 +41,7 @@ begin
   if (select count(*) from public.perfiles) <> 1 then
     raise exception 'cada usuario debía ver solo su perfil';
   end if;
-  if public.es_pro() then
+  if private.es_pro() then
     raise exception 'A todavía no es pro';
   end if;
 end $$;
@@ -57,6 +57,20 @@ do $$
 begin
   insert into public.tasas (ts, plazo, tna) values (now(), '1D', 99);
   raise exception 'FALLA: un usuario pudo cargar tasas';
+exception when insufficient_privilege then null;
+end $$;
+
+do $$
+begin
+  truncate public.tasas;
+  raise exception 'FALLA: un usuario pudo vaciar tasas (TRUNCATE saltea RLS)';
+exception when insufficient_privilege then null;
+end $$;
+
+do $$
+begin
+  truncate public.alertas;
+  raise exception 'FALLA: un usuario pudo vaciar alertas (TRUNCATE saltea RLS)';
 exception when insufficient_privilege then null;
 end $$;
 
@@ -89,7 +103,7 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a
 
 do $$
 begin
-  if not public.es_pro() then
+  if not private.es_pro() then
     raise exception 'A debía ser pro';
   end if;
   if (select count(*) from public.tasas) <> 4 then
@@ -144,7 +158,7 @@ set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
 do $$
 begin
-  if public.es_pro() or (select count(*) from public.tasas) <> 2 then
+  if private.es_pro() or (select count(*) from public.tasas) <> 2 then
     raise exception 'con el pro vencido A debía volver a free';
   end if;
 end $$;
@@ -155,9 +169,9 @@ set role anon;
 select set_config('request.jwt.claim.sub', '', false);
 do $$
 begin
-  if exists (select 1 from public.tasas) then
-    raise exception 'anon no debía ver tasas';
-  end if;
+  perform 1 from public.tasas;
+  raise exception 'FALLA: anon pudo leer tasas';
+exception when insufficient_privilege then null;
 end $$;
 do $$
 begin
