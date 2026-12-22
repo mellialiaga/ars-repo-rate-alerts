@@ -4,6 +4,7 @@
 import os
 import sys
 import unittest
+import unittest.mock
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -139,3 +140,58 @@ class TestArmado(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTablero(unittest.TestCase):
+    """Señales que se publican en el tablero (dashboard.json)."""
+
+    def _datos(self):
+        rows = ruedas([24.0 - 0.1 * i for i in range(20)], spreads=[0.1, 0.2, 0.3, 0.4])
+        lectura = AHORA.astimezone(timezone.utc).isoformat()
+        obs = {"1D": {"tna": 22.0, "timestamp": lectura}, "7D": {"tna": 22.9, "timestamp": lectura},
+               "30D": {"tna": 25.0, "timestamp": lectura}}
+        rows += [row(AHORA, t, o["tna"]) for t, o in obs.items()]
+        return rows, obs, lectura
+
+    def test_vigentes_con_nivel_y_aviso(self):
+        rows, obs, lectura = self._datos()
+        vig = {t: o["tna"] for t, o in obs.items()}
+        out = senales.para_tablero(obs, rows, None, vig, lectura, COSTOS)
+        self.assertTrue(out["vigente"])
+        self.assertEqual(out["as_of"], lectura)
+        self.assertEqual(out["aviso"], senales.AVISO)
+        self.assertTrue(out["items"])
+        for s in out["items"]:
+            self.assertIn(s["nivel"], ("verde", "amarillo", "rojo"))
+            self.assertEqual(senales.NIVEL[s["color"]], s["nivel"])
+
+    def test_fuera_de_horario_usa_la_ultima_lectura(self):
+        rows, obs, lectura = self._datos()
+        out = senales.para_tablero(obs, rows, None, {}, None, COSTOS)
+        self.assertFalse(out["vigente"])
+        self.assertEqual(out["as_of"], lectura)
+        etiquetas = [s["etiqueta"] for s in out["items"]]
+        self.assertIn("ALARGAR A 30D", etiquetas)
+        self.assertIn("1D EN BAJA", etiquetas)
+
+    def test_solo_plazos_de_la_ultima_lectura(self):
+        rows, obs, lectura = self._datos()
+        obs["30D"] = {"tna": 40.0, "timestamp": (AHORA - timedelta(days=3)).astimezone(timezone.utc).isoformat()}
+        out = senales.para_tablero(obs, rows, None, {}, None, COSTOS)
+        self.assertNotIn("ALARGAR A 30D", [s["etiqueta"] for s in out["items"]])
+
+    def test_sin_lecturas_y_apagadas(self):
+        out = senales.para_tablero({"1D": None}, [], None, {}, None, COSTOS)
+        self.assertEqual((out["vigente"], out["items"]), (False, []))
+        with unittest.mock.patch.object(senales, "SENALES_ENABLED", False):
+            self.assertIsNone(senales.para_tablero({}, [], None, {}, None, COSTOS))
+
+    def test_usa_costos_de_referencia_no_los_de_un_chat(self):
+        rows, obs, lectura = self._datos()
+        out = senales.para_tablero(obs, rows, None, {}, None)
+        self.assertEqual(out["comision_anual"], senales_calc_default())
+
+
+def senales_calc_default():
+    import calculadora
+    return calculadora.config_costos()["comision_anual"]

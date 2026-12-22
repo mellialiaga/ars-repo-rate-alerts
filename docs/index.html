@@ -2,392 +2,436 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <title>PSA Caución Bot — Dashboard PRO</title>
+  <title>CauciónAR · Tablero de cauciones BYMA</title>
+  <meta name="description" content="Tasas de caución BYMA en pesos (1, 7 y 30 días) con semáforo de señales, bandas de percentiles, curva de tasas y comparación con plazo fijo, billeteras e inflación." />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <!-- Plotly CDN (estático, GitHub Pages friendly) -->
-  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
-
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a5cff'/%3E%3Cpath d='M6 22l6-6 5 4 9-10' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" />
+  <!-- Tema elegido a mano (claro/oscuro), antes de pintar para que no parpadee. -->
+  <script data-theme-init>try{var t=localStorage.getItem("caucionar-tema");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
   <style>
     :root{
-      --bg: #0b1220;
-      --panel: rgba(255,255,255,.06);
-      --panel2: rgba(255,255,255,.08);
-      --text: #e8eefc;
-      --muted: rgba(232,238,252,.72);
-      --muted2: rgba(232,238,252,.55);
-      --line: rgba(232,238,252,.12);
-      --green: #3ddc97;
-      --yellow: #ffd166;
-      --orange: #ff9f1c;
-      --red: #ff5c7a;
-      --blue: #6ea8fe;
-      --purple: #b197fc;
+      color-scheme: light;
+      --bg:#ffffff; --panel:#f5f6f8; --panel2:#eceef2; --ink:#0e1116; --mute:#5b6472; --faint:#8a93a1; --line:#e3e6eb;
+      --t1:#0a5cff; --t7:#00a39a; --t30:#7a3cff; --spread:#0e1116;
+      --verde:#00a05a; --amarillo:#d99100; --rojo:#e6261f;
+      --verde-bg:#e6f6ee; --amarillo-bg:#fdf3dc; --rojo-bg:#fde9e8;
+      --zona-baja:rgba(230,38,31,.07); --zona-acept:rgba(217,145,0,.09); --zona-buena:rgba(0,160,90,.08); --zona-exc:rgba(0,160,90,.16);
+      --shadow:0 1px 2px rgba(14,17,22,.06), 0 8px 24px rgba(14,17,22,.06);
     }
-    *{ box-sizing:border-box; }
+    @media (prefers-color-scheme: dark){
+      :root:not([data-theme=light]){
+        color-scheme: dark;
+        --bg:#0e1116; --panel:#151a21; --panel2:#1c232c; --ink:#eef1f5; --mute:#9aa4b2; --faint:#6c7685; --line:#252c36;
+        --t1:#5b8cff; --t7:#2ad1c4; --t30:#a98bff; --spread:#eef1f5;
+        --verde:#2bd47d; --amarillo:#ffc233; --rojo:#ff5b52;
+        --verde-bg:rgba(43,212,125,.12); --amarillo-bg:rgba(255,194,51,.12); --rojo-bg:rgba(255,91,82,.13);
+        --zona-baja:rgba(255,91,82,.09); --zona-acept:rgba(255,194,51,.08); --zona-buena:rgba(43,212,125,.07); --zona-exc:rgba(43,212,125,.15);
+        --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.25);
+      }
+    }
+    :root[data-theme=dark]{
+      color-scheme: dark;
+      --bg:#0e1116; --panel:#151a21; --panel2:#1c232c; --ink:#eef1f5; --mute:#9aa4b2; --faint:#6c7685; --line:#252c36;
+      --t1:#5b8cff; --t7:#2ad1c4; --t30:#a98bff; --spread:#eef1f5;
+      --verde:#2bd47d; --amarillo:#ffc233; --rojo:#ff5b52;
+      --verde-bg:rgba(43,212,125,.12); --amarillo-bg:rgba(255,194,51,.12); --rojo-bg:rgba(255,91,82,.13);
+      --zona-baja:rgba(255,91,82,.09); --zona-acept:rgba(255,194,51,.08); --zona-buena:rgba(43,212,125,.07); --zona-exc:rgba(43,212,125,.15);
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.25);
+    }
+    *{ box-sizing:border-box; min-width:0; }
+    html{ -webkit-text-size-adjust:100%; }
     body{
-      margin:0; padding:28px;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
-      background: radial-gradient(1200px 600px at 20% 0%, rgba(110,168,254,.18), transparent 60%),
-                  radial-gradient(1000px 600px at 90% 10%, rgba(177,151,252,.14), transparent 55%),
-                  var(--bg);
-      color: var(--text);
+      margin:0; background:var(--bg); color:var(--ink);
+      font:16px/1.5 Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-variant-numeric: tabular-nums; overflow-x:clip;
     }
-    .topbar{
-      display:flex; gap:14px; align-items:flex-end; justify-content:space-between;
-      margin-bottom:18px;
-    }
-    .title h1{ margin:0; font-size:22px; letter-spacing:.2px; }
-    .title .sub{ color: var(--muted); font-size:13px; margin-top:4px; }
-    .controls{
-      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
-    }
-    .pill{
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display:flex; gap:10px; align-items:center;
-      box-shadow: 0 18px 45px rgba(0,0,0,.25);
-    }
-    select{
-      background: transparent;
-      color: var(--text);
-      border: 0;
-      outline:none;
-      font-size:13px;
-    }
-    .grid{
-      display:grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap:14px;
-    }
-    .card{
-      background: linear-gradient(180deg, var(--panel), rgba(255,255,255,.04));
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px 14px;
-      box-shadow: 0 18px 45px rgba(0,0,0,.25);
-      overflow:hidden;
-    }
-    .kpi{
-      display:flex; flex-direction:column; gap:6px;
-      min-height:84px;
-    }
-    .kpi .label{ color: var(--muted); font-size:12px; }
-    .kpi .value{ font-size:22px; font-weight:700; letter-spacing:.2px; }
-    .kpi .hint{ color: var(--muted2); font-size:12px; }
-    .badge{
-      display:inline-flex; align-items:center; gap:8px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.06);
-      border: 1px solid var(--line);
-      font-size:12px;
-      color: var(--muted);
-    }
-    .dot{ width:10px; height:10px; border-radius:50%; background: var(--muted); }
-    .dot.green{ background: var(--green); }
-    .dot.yellow{ background: var(--yellow); }
-    .dot.orange{ background: var(--orange); }
-    .dot.red{ background: var(--red); }
-    .chart{ height: 340px; }
-    .chartTall{ height: 380px; }
-    .span-3{ grid-column: span 3; }
-    .span-4{ grid-column: span 4; }
-    .span-5{ grid-column: span 5; }
-    .span-6{ grid-column: span 6; }
-    .span-7{ grid-column: span 7; }
-    .span-12{ grid-column: span 12; }
-    .cmp{ width:100%; border-collapse:collapse; font-size:13px; }
-    .cmp th, .cmp td{ padding:8px 6px; border-bottom:1px solid var(--line); text-align:right; }
+    a{ color:var(--t1); text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+    .wrap{ max-width:1240px; margin:0 auto; padding:0 20px; }
+    button{ font:inherit; color:inherit; }
+    :focus-visible{ outline:2px solid var(--t1); outline-offset:2px; border-radius:6px; }
+
+    /* Barra superior */
+    header.top{ border-bottom:1px solid var(--line); background:var(--bg); position:sticky; top:0; z-index:5; }
+    header.top .wrap{ display:flex; align-items:center; gap:14px; min-height:60px; flex-wrap:wrap; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px; letter-spacing:-.01em; color:var(--ink); }
+    .brand svg{ flex:none; }
+    .brand small{ font-weight:500; color:var(--mute); font-size:13px; }
+    .status{ display:inline-flex; align-items:center; gap:8px; padding:5px 12px; border-radius:999px; font-size:13px; font-weight:600;
+      background:var(--panel); border:1px solid var(--line); color:var(--mute); }
+    .status::before{ content:""; width:8px; height:8px; border-radius:50%; background:var(--faint); flex:none; }
+    .status.live{ color:var(--verde); background:var(--verde-bg); border-color:transparent; }
+    .status.live::before{ background:var(--verde); box-shadow:0 0 0 0 var(--verde); animation:pulse 2s infinite; }
+    .status.warn{ color:var(--amarillo); background:var(--amarillo-bg); border-color:transparent; }
+    .status.warn::before{ background:var(--amarillo); }
+    @keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(43,212,125,.55)} 70%{box-shadow:0 0 0 8px rgba(43,212,125,0)} 100%{box-shadow:0 0 0 0 rgba(43,212,125,0)} }
+    .spacer{ flex:1; }
+    .iconbtn{ width:40px; height:40px; border-radius:10px; border:1px solid var(--line); background:var(--panel); cursor:pointer; display:grid; place-items:center; }
+    .iconbtn:hover{ background:var(--panel2); }
+    .iconbtn svg{ width:18px; height:18px; }
+    .moon{ display:none; }
+    :root[data-theme=dark] .moon{ display:block; } :root[data-theme=dark] .sun{ display:none; }
+    @media (prefers-color-scheme: dark){ :root:not([data-theme=light]) .moon{ display:block; } :root:not([data-theme=light]) .sun{ display:none; } }
+
+    /* Titular y semáforo */
+    .hero{ padding:28px 0 8px; }
+    .eyebrow{ color:var(--mute); font-size:14px; font-weight:600; margin:0 0 6px; }
+    h1{ font-size:clamp(28px, 4.4vw, 46px); line-height:1.06; letter-spacing:-.025em; margin:0; font-weight:800; max-width:22ch; }
+    h1 .num{ color:var(--t1); }
+    .lede{ color:var(--mute); font-size:17px; margin:10px 0 0; max-width:70ch; }
+    #subtitle{ color:var(--faint); font-size:13px; margin-top:8px; }
+
+    .board{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:16px; margin-top:22px; }
+    .card{ background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:var(--shadow); }
+    .card h2{ font-size:17px; margin:0; font-weight:700; letter-spacing:-.01em; }
+    .card .sub{ color:var(--mute); font-size:14px; margin:2px 0 0; }
+    .cardHead{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+
+    .bandCard{ display:flex; flex-direction:column; gap:14px; }
+    .bandTop{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+    .tag{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; font-weight:800; font-size:14px; letter-spacing:.01em; white-space:nowrap; }
+    .tag.verde{ background:var(--verde-bg); color:var(--verde); }
+    .tag.amarillo{ background:var(--amarillo-bg); color:var(--amarillo); }
+    .tag.rojo{ background:var(--rojo-bg); color:var(--rojo); }
+    .tag.gris{ background:var(--panel2); color:var(--mute); }
+    .big{ font-size:clamp(40px, 6vw, 60px); font-weight:800; letter-spacing:-.03em; line-height:1; }
+    .big small{ font-size:.38em; color:var(--mute); font-weight:600; letter-spacing:0; margin-left:4px; }
+    .gauge{ position:relative; padding-top:22px; }
+    .gauge .bar{ display:flex; height:12px; border-radius:999px; overflow:hidden; }
+    .gauge .bar span{ display:block; height:100%; }
+    .gauge .z0{ background:var(--rojo); opacity:.75; } .gauge .z1{ background:var(--amarillo); opacity:.8; }
+    .gauge .z2{ background:var(--verde); opacity:.55; } .gauge .z3{ background:var(--verde); }
+    .gauge .pin{ position:absolute; top:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; font-size:12px; font-weight:700; }
+    .gauge .pin::after{ content:""; width:3px; height:24px; background:var(--ink); border-radius:2px; margin-top:2px; box-shadow:0 0 0 2px var(--panel); }
+    .gauge .ticks{ position:relative; height:18px; margin-top:4px; font-size:11px; color:var(--mute); }
+    .gauge .ticks span{ position:absolute; transform:translateX(-50%); white-space:nowrap; }
+    .gauge .ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--faint); }
+    .bandNote{ color:var(--mute); font-size:14px; margin:0; }
+
+    .sigHead{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .counts{ display:flex; gap:6px; flex-wrap:wrap; }
+    .counts span{ font-size:13px; font-weight:700; padding:3px 9px; border-radius:999px; }
+    .sigs{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+    .sig{ border-radius:14px; padding:14px; background:var(--bg); border:1px solid var(--line); display:flex; flex-direction:column; gap:8px; }
+    .sig.verde{ background:var(--verde-bg); border-color:transparent; }
+    .sig.amarillo{ background:var(--amarillo-bg); border-color:transparent; }
+    .sig.rojo{ background:var(--rojo-bg); border-color:transparent; }
+    .sig .lab{ font-weight:800; font-size:15px; letter-spacing:.01em; display:flex; gap:8px; align-items:center; }
+    .sig.verde .lab{ color:var(--verde); } .sig.amarillo .lab{ color:var(--amarillo); } .sig.rojo .lab{ color:var(--rojo); }
+    .sig p{ margin:0; font-size:14px; line-height:1.45; color:var(--ink); }
+    .sigs.stale .sig{ opacity:.72; filter:saturate(.55); }
+    .stamp{ font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--panel2); color:var(--mute); }
+    .stamp.on{ background:var(--verde-bg); color:var(--verde); }
+    .fine{ color:var(--faint); font-size:12px; margin:12px 0 0; line-height:1.5; }
+    .empty{ color:var(--mute); font-size:14px; padding:18px; text-align:center; border:1px dashed var(--line); border-radius:12px; }
+
+    /* Tarjetas de plazos */
+    .kpis{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:16px; margin-top:16px; }
+    .kpi{ display:flex; flex-direction:column; gap:6px; }
+    .kpi .lbl{ display:flex; align-items:center; gap:8px; font-weight:700; font-size:14px; }
+    .kpi .lbl i{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+    .kpi .val{ font-size:34px; font-weight:800; letter-spacing:-.02em; line-height:1.1; }
+    .kpi .val small{ font-size:14px; color:var(--mute); font-weight:600; margin-left:2px; }
+    .kpi .row{ display:flex; justify-content:space-between; align-items:flex-end; gap:8px; }
+    .delta{ font-size:13px; font-weight:700; }
+    .up{ color:var(--verde); } .down{ color:var(--rojo); } .flat{ color:var(--mute); }
+    .kpi .hint{ color:var(--mute); font-size:12px; line-height:1.4; }
+    .spark{ width:96px; height:30px; flex:none; overflow:visible; }
+
+    /* Gráficos */
+    .section{ margin-top:34px; }
+    .section > h2{ font-size:24px; letter-spacing:-.02em; margin:0 0 4px; }
+    .section > .sub{ color:var(--mute); margin:0 0 16px; }
+    .grid2{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:16px; }
+    .grid2b{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-top:16px; }
+    .chart{ position:relative; width:100%; height:300px; touch-action:pan-y; }
+    .chart.short{ height:240px; }
+    .chart svg{ display:block; overflow:visible; }
+    .chart text{ font-family:inherit; font-size:11px; fill:var(--mute); }
+    .chart .grid{ stroke:var(--line); stroke-width:1; }
+    .chart .axis0{ stroke:var(--faint); stroke-width:1; stroke-dasharray:3 3; }
+    .chart .l1D{ stroke:var(--t1); } .chart .l7D{ stroke:var(--t7); } .chart .l30D{ stroke:var(--t30); } .chart .lspread{ stroke:var(--spread); }
+    .chart .line{ fill:none; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round; }
+    .chart .dash{ stroke-dasharray:5 5; stroke-width:1.8; }
+    .chart .a1D{ fill:var(--t1); opacity:.08; } .chart .aspread{ fill:var(--spread); opacity:.05; }
+    .chart .f1D{ fill:var(--t1); } .chart .f7D{ fill:var(--t7); } .chart .f30D{ fill:var(--t30); } .chart .fspread{ fill:var(--spread); }
+    .chart .zb{ fill:var(--zona-baja); } .chart .za{ fill:var(--zona-acept); } .chart .zg{ fill:var(--zona-buena); } .chart .ze{ fill:var(--zona-exc); }
+    .chart .zband{ fill:var(--panel2); opacity:.9; }
+    .chart text.zl{ font-weight:700; font-size:10.5px; }
+    .chart text.zl.zb{ fill:var(--rojo); } .chart text.zl.za{ fill:var(--amarillo); } .chart text.zl.zg, .chart text.zl.ze{ fill:var(--verde); }
+    .chart .ev{ fill:var(--bg); stroke:var(--amarillo); stroke-width:2; }
+    .chart .hair{ stroke:var(--faint); stroke-width:1; }
+    .chart .lastpill{ fill:var(--t1); } .chart text.lastt{ fill:#fff; font-weight:700; font-size:11px; }
+    .chart .hb0{ fill:var(--rojo); opacity:.7; } .chart .hb1{ fill:var(--amarillo); opacity:.75; } .chart .hb2{ fill:var(--verde); opacity:.5; } .chart .hb3{ fill:var(--verde); opacity:.85; }
+    .chart .nowline{ stroke:var(--ink); stroke-width:2; }
+    .chart text.nowt{ fill:var(--ink); font-weight:700; }
+    .chart text.ptl{ font-weight:700; font-size:12px; }
+    .chart text.ptl.l1D{ fill:var(--t1); stroke:none; }
+    .tip{ position:absolute; pointer-events:none; background:var(--ink); color:var(--bg); border-radius:10px; padding:8px 10px; font-size:12px; line-height:1.45; white-space:nowrap; box-shadow:var(--shadow); z-index:2; }
+    .tip b{ font-weight:700; }
+    .tip i{ display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px; }
+    .tip[hidden]{ display:none; }
+
+    .seg{ display:inline-flex; background:var(--panel2); border-radius:10px; padding:3px; gap:2px; flex-wrap:wrap; }
+    .seg button{ border:0; background:transparent; color:var(--mute); font-size:13px; font-weight:600; padding:6px 11px; border-radius:8px; cursor:pointer; min-height:32px; }
+    .seg button[aria-pressed=true]{ background:var(--bg); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.12); }
+    .chips{ display:flex; gap:6px; flex-wrap:wrap; }
+    .chip{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--bg); border-radius:999px; padding:5px 11px; font-size:13px; font-weight:700; cursor:pointer; min-height:32px; }
+    .chip i{ width:10px; height:10px; border-radius:3px; }
+    .chip[aria-pressed=false]{ opacity:.45; }
+    .legend{ display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--mute); margin-top:8px; }
+    .legend span{ display:inline-flex; align-items:center; gap:6px; }
+    .legend i{ width:14px; height:3px; border-radius:2px; display:inline-block; }
+    .legend i.box{ height:10px; width:10px; border-radius:3px; }
+
+    /* Rangos por semana/mes */
+    .agg{ display:flex; flex-direction:column; gap:12px; }
+    .aggRow{ display:grid; grid-template-columns:86px minmax(0,1fr); gap:12px; align-items:center; }
+    .aggRow .per{ font-size:13px; font-weight:700; line-height:1.2; }
+    .aggRow .per small{ display:block; color:var(--mute); font-weight:500; font-size:12px; }
+    .aggBars{ display:flex; flex-direction:column; gap:5px; }
+    .rng{ position:relative; height:14px; }
+    .rng .r{ position:absolute; top:5px; height:4px; border-radius:2px; opacity:.45; }
+    .rng .a{ position:absolute; top:1px; width:12px; height:12px; border-radius:50%; transform:translateX(-50%); border:2px solid var(--panel); }
+    .rng .c{ position:absolute; top:0; width:2px; height:14px; transform:translateX(-50%); background:var(--ink); border-radius:1px; }
+    .rng .t{ position:absolute; top:-1px; font-size:11px; color:var(--mute); white-space:nowrap; }
+    .aggScale{ display:flex; justify-content:space-between; color:var(--faint); font-size:11px; margin-left:98px; }
+
+    /* Comparador */
+    .cmpCard label{ font-size:14px; font-weight:600; }
+    .cmpCard select, .cmpCard input[type=text], .cmpCard input:not([type]){ font:inherit; font-size:16px; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:8px 10px; min-height:40px; }
+    .cmpCard select{ width:100%; margin-top:6px; }
+    .cmpCard fieldset{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:10px 0; display:grid; gap:8px; }
+    .cmpCard fieldset label{ display:flex; gap:8px; align-items:center; justify-content:space-between; font-weight:500; flex-wrap:wrap; }
+    .cmpCard fieldset input{ width:6em; }
+    .cmpCard legend{ font-size:13px; color:var(--mute); padding:0 4px; }
+    #cmpStatus{ font-size:13px; color:var(--mute); white-space:pre-line; margin:10px 0; line-height:1.5; }
+    .cmp{ width:100%; border-collapse:collapse; font-size:14px; }
+    .cmp th, .cmp td{ padding:9px 6px; border-bottom:1px solid var(--line); text-align:right; }
     .cmp th:first-child, .cmp td:first-child{ text-align:left; }
-    .cmp th{ color: var(--muted); font-weight:500; }
-    .pos{ color: var(--green); }
-    .neg{ color: var(--red); }
-    .cardHead{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
-    .seg{ display:flex; gap:6px; }
-    .seg button{ background: var(--panel); color: var(--muted); border:1px solid var(--line); border-radius:10px; padding:6px 10px; font-size:12px; cursor:pointer; }
-    .seg button.on{ background: rgba(110,168,254,.18); color: var(--text); border-color: rgba(110,168,254,.45); }
-    .footer{
-      margin-top: 14px;
-      color: var(--muted2);
-      font-size: 12px;
-      display:flex;
-      justify-content:space-between;
-      gap:10px;
-      flex-wrap:wrap;
-    }
-    a{ color: var(--blue); text-decoration:none; }
-    .error{
-      background: rgba(255,92,122,.12);
-      border: 1px solid rgba(255,92,122,.25);
-      color: #ffd5dc;
-      padding: 12px 14px;
-      border-radius: 14px;
-    }
+    .cmp th{ color:var(--mute); font-weight:600; font-size:13px; }
+    .pos{ color:var(--verde); font-weight:700; } .neg{ color:var(--rojo); font-weight:700; }
+    .hint{ color:var(--mute); }
+    .btn{ border:1px solid var(--line); background:var(--bg); border-radius:10px; padding:9px 14px; font-weight:700; font-size:14px; cursor:pointer; min-height:40px; }
+    .btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+    footer{ margin:40px 0 0; padding:24px 0 40px; border-top:1px solid var(--line); color:var(--mute); font-size:13px; }
+    footer .wrap{ display:grid; gap:10px; }
+    .disclaimer{ background:var(--amarillo-bg); color:var(--ink); border-radius:12px; padding:12px 14px; font-size:14px; }
+    .disclaimer b{ color:var(--amarillo); }
+    .foot{ display:flex; gap:10px 18px; flex-wrap:wrap; justify-content:space-between; }
+
     @media (max-width: 980px){
-      body{ padding:18px; }
-      .span-3,.span-4,.span-5,.span-6,.span-7{ grid-column: span 12; }
-      .chart{ height: 320px; }
-      .chartTall{ height: 360px; }
-      .topbar{ flex-direction:column; align-items:flex-start; }
+      .board, .grid2, .grid2b{ grid-template-columns:minmax(0,1fr); }
+      .kpis{ grid-template-columns:repeat(2, minmax(0,1fr)); }
     }
+    @media (max-width: 560px){
+      .wrap{ padding:0 14px; }
+      .sigs{ grid-template-columns:minmax(0,1fr); }
+      .kpis{ gap:10px; }
+      .card{ padding:14px; border-radius:16px; }
+      .kpi .val{ font-size:28px; }
+      .spark{ width:72px; }
+      .brand small{ display:none; }
+      .chart{ height:260px; }
+      .aggRow{ grid-template-columns:64px minmax(0,1fr); }
+      .aggScale{ margin-left:76px; }
+    }
+    @media (prefers-reduced-motion: reduce){ .status.live::before{ animation:none; } }
   </style>
 </head>
-
 <body>
-  <div class="topbar">
-    <div class="title">
-      <h1>PSA Caución Bot — Dashboard PRO</h1>
-      <div class="sub" id="subtitle">Cargando…</div>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="CauciónAR, inicio">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a5cff"/><path d="M6 22l6-6 5 4 9-10" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>CauciónAR <small>Tasas de caución BYMA</small></span>
+      </a>
+      <span id="status" class="status" role="status">Cargando…</span>
+      <span class="spacer"></span>
+      <button id="themeBtn" class="iconbtn" type="button" aria-label="Cambiar entre tema claro y oscuro" title="Tema claro / oscuro">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Caución colocadora en pesos · BYMA</p>
+      <h1 id="headline">Cargando las tasas…</h1>
+      <p class="lede" id="lede"></p>
+      <div id="subtitle">Cargando…</div>
+    </section>
+
+    <div class="board">
+      <article class="card bandCard" aria-labelledby="bandTitle">
+        <div>
+          <h2 id="bandTitle">Banda de la tasa 1D</h2>
+          <p class="sub">Dónde está la 1D contra los últimos 60 días</p>
+        </div>
+        <div class="bandTop">
+          <span id="bandTag" class="tag gris">—</span>
+          <span class="big" id="bandValue">—</span>
+        </div>
+        <div class="gauge" id="gauge" aria-hidden="true"></div>
+        <p class="bandNote" id="bandNote"></p>
+      </article>
+
+      <article class="card" aria-labelledby="sigTitle">
+        <div class="cardHead">
+          <div>
+            <div class="sigHead"><h2 id="sigTitle">Semáforo de señales</h2><span id="sigStamp" class="stamp">—</span></div>
+            <p class="sub">Para decidir rápido: 🟢 conviene actuar · 🟡 nada urgente · 🔴 cuidado</p>
+          </div>
+          <div class="counts" id="sigCounts"></div>
+        </div>
+        <div id="sigs" class="sigs"><div class="empty">Cargando señales…</div></div>
+        <p class="fine" id="sigFine"></p>
+      </article>
     </div>
 
-    <div class="controls">
-      <div class="pill">
-        <span class="badge"><span class="dot"></span>Rango</span>
-        <select id="range">
-          <option value="7">7D</option>
-          <option value="30">30D</option>
-          <option value="60">60D</option>
-          <option value="90">90D</option>
-          <option value="180" selected>180D</option>
-        </select>
-      </div>
-
-      <div class="pill">
-        <span class="badge"><span class="dot"></span>Serie</span>
-        <select id="seriesMode">
-          <option value="all" selected>Todos</option>
-          <option value="1D">Solo 1D</option>
-          <option value="7D">Solo 7D</option>
-          <option value="30D">Solo 30D</option>
-        </select>
-      </div>
+    <div class="kpis">
+      <article class="card kpi">
+        <div class="lbl"><i style="background:var(--t1)"></i>Caución 1D</div>
+        <div class="row"><div class="val" id="kpi1d">—</div><svg class="spark" id="spark1d" aria-hidden="true"></svg></div>
+        <div class="delta" id="delta1d"></div>
+        <div class="hint" id="asOf1d"></div>
+        <div class="hint" id="kpi1dHint"></div>
+      </article>
+      <article class="card kpi">
+        <div class="lbl"><i style="background:var(--t7)"></i>Caución 7D</div>
+        <div class="row"><div class="val" id="kpi7d">—</div><svg class="spark" id="spark7d" aria-hidden="true"></svg></div>
+        <div class="delta" id="delta7d"></div>
+        <div class="hint" id="asOf7d"></div>
+        <div class="hint" id="kpi7dHint"></div>
+      </article>
+      <article class="card kpi">
+        <div class="lbl"><i style="background:var(--t30)"></i>Caución 30D</div>
+        <div class="row"><div class="val" id="kpi30d">—</div><svg class="spark" id="spark30d" aria-hidden="true"></svg></div>
+        <div class="delta" id="delta30d"></div>
+        <div class="hint" id="asOf30d"></div>
+        <div class="hint" id="kpi30dHint"></div>
+      </article>
+      <article class="card kpi">
+        <div class="lbl"><i style="background:var(--spread)"></i>Spread 7D − 1D</div>
+        <div class="row"><div class="val" id="kpiSpread">—</div><svg class="spark" id="sparkSpread" aria-hidden="true"></svg></div>
+        <div class="delta" id="deltaSpread"></div>
+        <div class="hint" id="spreadHint"></div>
+      </article>
     </div>
-  </div>
 
-  <div id="root" class="grid">
-    <div class="card span-12" id="loading">Cargando datos…</div>
-  </div>
-
-  <script>
-    const DATA_URL = "data/dashboard.json"; // GitHub Pages: /docs es el root
-
-    const fmtPct = (x) => (x === null || x === undefined || Number.isNaN(x)) ? "—" : `${Number(x).toFixed(2)}%`;
-    const fmtDate = (iso) => { try { return new Date(iso).toLocaleString(); } catch { return "—"; } };
-
-    const bandMeta = (b) => {
-      const map = {
-        "EXCELENTE": { label: "EXCELENTE", dot: "green" },
-        "BUENA":     { label: "BUENA",     dot: "yellow" },
-        "ACEPTABLE": { label: "ACEPTABLE", dot: "orange" },
-        "BAJA":      { label: "BAJA",      dot: "red" },
-        "SIN_HISTORICO": { label: "SIN HISTÓRICO", dot: "" },
-        "N/A": { label: "N/A", dot: "" }
-      };
-      return map[b] || { label: b || "—", dot: "" };
-    };
-
-    function buildLayoutSkeleton() {
-      const root = document.getElementById("root");
-      root.innerHTML = `
-        <div class="card span-3"><div class="kpi">
-          <div class="label">Caución 1D (TNA)</div>
-          <div class="value" id="kpi1d">—</div>
-          <div class="hint" id="asOf1d"></div>
-          <div class="hint" id="kpi1dHint">—</div>
-        </div></div>
-
-        <div class="card span-3"><div class="kpi">
-          <div class="label">Caución 7D (TNA)</div>
-          <div class="value" id="kpi7d">—</div>
-          <div class="hint" id="asOf7d"></div>
-          <div class="hint" id="kpi7dHint">—</div>
-        </div></div>
-
-        <div class="card span-3"><div class="kpi">
-          <div class="label">Caución 30D (TNA)</div>
-          <div class="value" id="kpi30d">—</div>
-          <div class="hint" id="asOf30d"></div>
-          <div class="hint" id="kpi30dHint">—</div>
-        </div></div>
-
-        <div class="card span-3"><div class="kpi">
-          <div class="label">Banda dinámica (1D)</div>
-          <div class="value" id="kpiBand">—</div>
-          <div class="hint" id="kpiBandHint">—</div>
-        </div></div>
-
-        <div class="card span-7">
-          <div class="badge" style="margin-bottom:10px;">
-            <span class="dot" style="background: var(--blue)"></span>
-            Histórico (TNA)
-          </div>
-          <div id="chartRates" class="chart"></div>
-        </div>
-
-        <div class="card span-5">
-          <div class="badge" style="margin-bottom:10px;">
-            <span class="dot" style="background: var(--purple)"></span>
-            Spread (7D - 1D) · <span id="kpiSpread">—</span>
-          </div>
-          <div id="chartSpread" class="chart"></div>
-        </div>
-
-        <div class="card span-6">
-          <div class="badge" style="margin-bottom:10px;">
-            <span class="dot" style="background: var(--orange)"></span>
-            Distribución 1D (ventana 60D)
-          </div>
-          <div id="chartHist" class="chartTall"></div>
-        </div>
-
-        <div class="card span-6">
-          <div class="badge" style="margin-bottom:10px;">
-            <span class="dot" style="background: var(--green)"></span>
-            Eventos (cambios de banda 1D)
-          </div>
-          <div id="chartEvents" class="chartTall"></div>
-        </div>
-
-        <div class="card span-7">
+    <section class="section" aria-labelledby="hTitle">
+      <h2 id="hTitle">La 1D en el tiempo</h2>
+      <p class="sub">Cada lectura de BYMA sobre las bandas de percentiles de 60 días. Los círculos marcan los cambios de banda.</p>
+      <div class="grid2">
+        <article class="card">
           <div class="cardHead">
-            <div class="badge">
-              <span class="dot" style="background: var(--yellow)"></span>
-              Evolución por <span id="aggTitle">semana</span> (promedio y rango)
+            <div class="legend" style="margin:0">
+              <span><i class="box" style="background:var(--zona-exc);outline:1px solid var(--verde)"></i>Excelente ≥ P75</span>
+              <span><i class="box" style="background:var(--zona-buena);outline:1px solid var(--verde)"></i>Buena P60–P75</span>
+              <span><i class="box" style="background:var(--zona-acept);outline:1px solid var(--amarillo)"></i>Aceptable P40–P60</span>
+              <span><i class="box" style="background:var(--zona-baja);outline:1px solid var(--rojo)"></i>Baja &lt; P40</span>
             </div>
-            <div class="seg" id="aggPeriod">
-              <button data-v="weekly" class="on">Semana</button>
-              <button data-v="monthly">Mes</button>
+            <div class="seg" id="range" role="group" aria-label="Período">
+              <button type="button" data-d="7" aria-pressed="false">7 días</button>
+              <button type="button" data-d="30" aria-pressed="true">30 días</button>
+              <button type="button" data-d="90" aria-pressed="false">90 días</button>
+              <button type="button" data-d="180" aria-pressed="false">180 días</button>
             </div>
           </div>
-          <div id="chartAgg" class="chartTall"></div>
-        </div>
+          <div id="chartBands" class="chart"></div>
+        </article>
+        <article class="card">
+          <div class="cardHead"><div><h2>Curva de tasas</h2><p class="sub">TNA por plazo: última lectura contra una semana antes</p></div></div>
+          <div id="chartCurve" class="chart"></div>
+          <div class="legend" id="curveLegend"></div>
+        </article>
+      </div>
+    </section>
 
-        <div class="card span-5">
-          <div class="badge" style="margin-bottom:10px;">
-            <span class="dot" style="background: var(--green)"></span>
-            ¿Conviene? Caución vs plazo fijo e inflación (30 días)
+    <section class="section" aria-labelledby="pTitle">
+      <h2 id="pTitle">Todos los plazos</h2>
+      <p class="sub">1D, 7D y 30D en el mismo eje. Tocá un plazo para mostrarlo u ocultarlo.</p>
+      <article class="card">
+        <div class="cardHead">
+          <div class="chips" id="termChips">
+            <button type="button" class="chip" data-t="1D" aria-pressed="true"><i style="background:var(--t1)"></i>1D</button>
+            <button type="button" class="chip" data-t="7D" aria-pressed="true"><i style="background:var(--t7)"></i>7D</button>
+            <button type="button" class="chip" data-t="30D" aria-pressed="true"><i style="background:var(--t30)"></i>30D</button>
           </div>
+        </div>
+        <div id="chartRates" class="chart"></div>
+      </article>
+      <div class="grid2b">
+        <article class="card">
+          <div class="cardHead"><div><h2>Spread 7D − 1D</h2><p class="sub">Premio por inmovilizar la plata 7 días. Zona gris: rango habitual (P25–P75, 60 días)</p></div></div>
+          <div id="chartSpread" class="chart short"></div>
+        </article>
+        <article class="card">
+          <div class="cardHead"><div><h2>Distribución de la 1D</h2><p class="sub">Lecturas de los últimos 60 días, coloreadas por banda</p></div></div>
+          <div id="chartHist" class="chart short"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="aTitle">
+      <div class="grid2">
+        <article class="card">
+          <div class="cardHead">
+            <div><h2 id="aTitle">Rango por <span id="aggTitle">semana</span></h2><p class="sub">Barra: mínimo a máximo · punto: promedio · raya: cierre</p></div>
+            <div class="seg" id="aggPeriod" role="group" aria-label="Agrupar por">
+              <button type="button" data-v="weekly" aria-pressed="true">Semana</button>
+              <button type="button" data-v="monthly" aria-pressed="false">Mes</button>
+            </div>
+          </div>
+          <div id="chartAgg" class="agg"></div>
+        </article>
+        <article class="card cmpCard">
+          <div class="cardHead"><div><h2>¿Conviene?</h2><p class="sub">Caución contra plazo fijo e inflación, a 30 días</p></div></div>
           <label for="cmpProfile">Costos de la caución</label>
           <select id="cmpProfile">
             <option value="gross">Sin descontar costos</option>
             <option value="bull">Bull Market (referencia)</option>
             <option value="custom">Otro bróker (manual)</option>
           </select>
-          <fieldset id="cmpCustom" hidden style="margin: 8px 0; min-width: 0;">
+          <fieldset id="cmpCustom" hidden>
             <legend>Costos en % (se guardan solo en este navegador)</legend>
             <label>Arancel anual <input id="cmpFee" inputmode="decimal" size="6"></label>
             <label>Derechos y garantías cada 90 días <input id="cmpMarket" inputmode="decimal" size="6"></label>
             <label>IVA <input id="cmpVat" inputmode="decimal" size="6"></label>
-            <label><input id="cmpFeeVat" type="checkbox" checked> El arancel no incluye IVA</label>
+            <label><span><input id="cmpFeeVat" type="checkbox" checked> El arancel no incluye IVA</span></label>
           </fieldset>
-          <div id="cmpStatus" class="hint" style="white-space:pre-line;margin-bottom:10px"></div>
+          <div id="cmpStatus"></div>
           <div id="cmpBox" aria-live="polite">Sin datos de comparación.</div>
-          <button id="cmpDownload" type="button" disabled style="margin-top:10px;">Descargar CSV</button>
-        </div>
+          <button id="cmpDownload" class="btn" type="button" disabled style="margin-top:12px;">Descargar CSV</button>
+        </article>
+      </div>
+    </section>
+  </main>
 
-        <div class="card span-12">
-          <div class="footer">
-            <div id="footerLeft">—</div>
-            <div id="footerRight">—</div>
-          </div>
-        </div>
-      `;
-    }
+  <footer>
+    <div class="wrap">
+      <div class="disclaimer"><b>No es recomendación de inversión.</b> Las señales y bandas usan datos pasados y costos estimados. Las tasas pueden cambiar en segundos: confirmá las puntas en tu bróker antes de operar.</div>
+      <div class="foot">
+        <div id="footerLeft">—</div>
+        <div id="footerRight">—</div>
+      </div>
+    </div>
+  </footer>
 
-    function renderError(msg) {
-      const root = document.getElementById("root");
-      root.innerHTML = `<div class="error span-12">❌ ${msg}</div>`;
-      document.getElementById("subtitle").textContent = "Error al cargar datos";
-    }
+  <script>
+    const DATA_URL = "data/dashboard.json"; // GitHub Pages: /docs es el root
 
-    function filterByDays(arr, days) {
-      if (!arr || arr.length === 0) return [];
-      const cutoff = Date.now() - days * 24 * 3600 * 1000;
-      return arr.filter(p => {
-        const t = Date.parse(p.t);
-        return !Number.isNaN(t) && t >= cutoff;
-      });
-    }
-
-    const TERM_COLORS = {
-      "1D": "rgba(110,168,254,0.95)",
-      "7D": "rgba(177,151,252,0.95)",
-      "30D": "rgba(255,209,102,0.95)",
-    };
-    const termColor = (t) => TERM_COLORS[t] || "rgba(232,238,252,.8)";
-
-    const baseLayout = (extra) => Object.assign({
-      margin: { l: 44, r: 18, t: 10, b: 36 },
-      paper_bgcolor: "rgba(0,0,0,0)",
-      plot_bgcolor: "rgba(0,0,0,0)",
-      xaxis: { gridcolor: "rgba(232,238,252,.08)", tickfont: { color: "rgba(232,238,252,.72)" } },
-      yaxis: { gridcolor: "rgba(232,238,252,.08)", tickfont: { color: "rgba(232,238,252,.72)" }, ticksuffix: "%" },
-      legend: { font: { color: "rgba(232,238,252,.72)" }, orientation: "h", y: 1.1 },
-      hovermode: "x unified",
-    }, extra || {});
-
-    function plotRates(seriesByTerm, terms, thresholds, adaptiveBands) {
-      const traces = terms.map(t => ({
-        x: (seriesByTerm[t] || []).map(p => p.t),
-        y: (seriesByTerm[t] || []).map(p => p.v),
-        type: "scatter", mode: "lines", name: t,
-        line: { color: termColor(t), width: 2 }
-      }));
-
-      // Líneas punteadas con los umbrales de alerta de los plazos visibles.
-      const shapes = [], annotations = [];
-      const addThr = (t, v, kind) => {
-        if (v === null || v === undefined) return;
-        shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, y0: v, y1: v,
-          line: { color: termColor(t), width: 1, dash: "dash" } });
-        annotations.push({ xref: "paper", x: 1, y: v, xanchor: "right", yanchor: "bottom",
-          text: `${t} ${kind === "sube" ? "≥" : "≤"} ${Number(v).toFixed(1)}%`, showarrow: false,
-          font: { size: 10, color: termColor(t) } });
-      };
-      terms.forEach(t => {
-        addThr(t, thresholds?.sube?.[t], "sube");
-        addThr(t, thresholds?.baja?.[t], "baja");
-        const ad = adaptiveBands?.[t];
-        if (ad && ad.low != null && terms.length === 1) {
-          // Con un solo plazo visible, se sombrea su rango "normal" de este horario.
-          shapes.push({ type: "rect", xref: "paper", x0: 0, x1: 1, y0: ad.low, y1: ad.high,
-            fillcolor: "rgba(232,238,252,.06)", line: { width: 0 } });
-          annotations.push({ xref: "paper", x: 0, y: ad.high, xanchor: "left", yanchor: "bottom",
-            text: "rango normal ahora", showarrow: false, font: { size: 10, color: "rgba(232,238,252,.55)" } });
-        }
-      });
-
-      Plotly.newPlot("chartRates", traces, baseLayout({ shapes, annotations }),
-        { displayModeBar: false, responsive: true });
-    }
-
-    function plotAggregates(agg, period, terms) {
-      const traces = [];
-      terms.forEach(t => {
-        const rows = (agg?.[period]?.[t]) || [];
-        if (!rows.length) return;
-        traces.push({
-          x: rows.map(r => r.start), y: rows.map(r => r.avg),
-          type: "scatter", mode: "lines+markers", name: `${t} promedio`,
-          line: { color: termColor(t), width: 2 }, marker: { size: 6 },
-          error_y: {
-            type: "data", symmetric: false, visible: true, thickness: 1, width: 3,
-            color: termColor(t),
-            array: rows.map(r => +(r.max - r.avg).toFixed(2)),
-            arrayminus: rows.map(r => +(r.avg - r.min).toFixed(2)),
-          },
-          customdata: rows.map(r => [r.period, r.min, r.max, r.close, r.n]),
-          hovertemplate: `${t} · %{customdata[0]}<br>Promedio %{y:.2f}%<br>Mín %{customdata[1]:.2f}% · Máx %{customdata[2]:.2f}%<br>Cierre %{customdata[3]:.2f}% · %{customdata[4]} lecturas<extra></extra>`,
-        });
-      });
-      Plotly.newPlot("chartAgg", traces, baseLayout({ hovermode: "closest" }),
-        { displayModeBar: false, responsive: true });
-    }
-
+    // Formato del comparador (se mantiene: lo usan las pruebas y el CSV).
+    const fmtPct = (x) => (x === null || x === undefined || Number.isNaN(x)) ? "—" : `${Number(x).toFixed(2)}%`;
     const syntheticDemo = document.body.dataset.demo === "synthetic";
+
     const COMPARISON_PREF = "caucionar-comparacion-v1" + (syntheticDemo ? "-demo" : "");
     let demoComparisonTime = NaN;
     const comparisonNow = () => Number.isFinite(demoComparisonTime) ? demoComparisonTime : Date.now();
@@ -558,82 +602,280 @@
       return comparisonRows;
     }
 
-    function plotSpread(spread) {
-      Plotly.newPlot("chartSpread", [{
-        x: spread.map(x => x.t),
-        y: spread.map(x => x.v),
-        type: "scatter", mode: "lines",
-        name: "Spread",
-        line: { color: "rgba(61,220,151,0.95)", width: 2 }
-      }], {
-        margin: { l: 44, r: 18, t: 10, b: 36 },
-        paper_bgcolor: "rgba(0,0,0,0)",
-        plot_bgcolor: "rgba(0,0,0,0)",
-        xaxis: { gridcolor: "rgba(232,238,252,.08)", tickfont: { color: "rgba(232,238,252,.72)" } },
-        yaxis: { gridcolor: "rgba(232,238,252,.08)", tickfont: { color: "rgba(232,238,252,.72)" }, title: { text: "pts", font:{color:"rgba(232,238,252,.55)"} } },
-        hovermode: "x unified",
-      }, { displayModeBar: false, responsive: true });
+
+    // Spread 7D − 1D con su rango habitual (P25–P75 de 60 días) sombreado.
+    function plotSpread(spread, ref) {
+      const sp60 = sinceDays(spread, 60, ref).map(x => x.v).sort((a, b) => a - b);
+      const q25 = quantile(sp60, .25), q75 = quantile(sp60, .75);
+      mount("chartSpread", el => lineChart(el, {
+        label: "Spread 7D menos 1D",
+        series: [{key: "spread", name: "Spread", color: "spread", unit: " pts", pts: sinceDays(spread, rangeDays, ref), area: true}],
+        bands: sp60.length >= 5 ? [{lo: q25, hi: q75}] : [],
+        zero: true,
+      }));
     }
 
-    function plotHistogram(series1d, pctls) {
-      const vals = series1d.map(x => x.v).filter(v => typeof v === "number");
-      const p40 = pctls?.p40 ?? null;
-      const p60 = pctls?.p60 ?? null;
-      const p75 = pctls?.p75 ?? null;
+    // ── Gráficos SVG livianos (sin librerías: el tablero carga al instante en el celular) ──
 
-      const shapes = [];
-      const addLine = (x, color) => {
-        if (x === null || x === undefined) return;
-        shapes.push({
-          type: "line", x0: x, x1: x, y0: 0, y1: 1, xref: "x", yref: "paper",
-          line: { color, width: 2, dash: "dot" }
-        });
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+    const num = (x) => x !== null && x !== undefined && x !== "" && Number.isFinite(Number(x));
+    const fmtN = (x, d = 2) => num(x)
+      ? Number(x).toLocaleString("es-AR", {minimumFractionDigits: d, maximumFractionDigits: d}) : "—";
+    const fmtP = (x) => num(x) ? `${fmtN(x)} %` : "—";
+    const fmtS = (x) => !num(x) ? "—" : (x > 0.004 ? "+" : x < -0.004 ? "−" : "±") + fmtN(Math.abs(x));
+    const AR_MS = 3 * 60 * 60 * 1000; // Argentina: UTC−03 todo el año
+    const arDay = (t) => new Date(t - AR_MS).toISOString().slice(0, 10);
+    const dm = (day) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+    const arTime = new Intl.DateTimeFormat("es-AR", {hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Argentina/Buenos_Aires"});
+    const arDateTime = new Intl.DateTimeFormat("es-AR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Argentina/Buenos_Aires"});
+    const TERM_NAMES = {"1D": "1D", "7D": "7D", "30D": "30D", spread: "Spread"};
+
+    const BANDS = {
+      EXCELENTE: {nivel: "verde", emoji: "🟢"}, BUENA: {nivel: "verde", emoji: "🟢"},
+      ACEPTABLE: {nivel: "amarillo", emoji: "🟡"}, BAJA: {nivel: "rojo", emoji: "🔴"},
+    };
+    function bandOf(v, p) {
+      if (!num(v) || !num(p?.p40) || !num(p?.p60) || !num(p?.p75)) return null;
+      return v >= p.p75 ? "EXCELENTE" : v >= p.p60 ? "BUENA" : v >= p.p40 ? "ACEPTABLE" : "BAJA";
+    }
+
+    function pts(list) {
+      return (list || []).map(p => ({t: Date.parse(p.t), v: Number(p.v)}))
+        .filter(p => Number.isFinite(p.t) && Number.isFinite(p.v)).sort((a, b) => a.t - b.t);
+    }
+    const sinceDays = (list, days, ref) => list.filter(p => p.t >= ref - days * 864e5);
+    function closes(list) {
+      // Último valor de cada rueda (fecha de Argentina).
+      const byDay = new Map();
+      list.forEach(p => byDay.set(arDay(p.t), p));
+      return [...byDay.entries()].map(([day, p]) => ({day, ...p}));
+    }
+    function quantile(sorted, q) {
+      if (!sorted.length) return null;
+      const i = (sorted.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i);
+      return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+    }
+    function niceTicks(lo, hi, count) {
+      const raw = (hi - lo) / Math.max(count, 1);
+      const mag = 10 ** Math.floor(Math.log10(raw || 1));
+      const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || raw;
+      const out = [];
+      for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
+      return {out, step};
+    }
+
+    const charts = new Map();
+    function mount(id, draw) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      charts.set(el, draw);
+      draw(el);
+    }
+
+    // Gráfico de líneas con eje de ruedas (sin huecos de noches y fines de semana).
+    function lineChart(el, o) {
+      const series = o.series.filter(s => s.pts.length);
+      const W = Math.max(el.clientWidth || 600, 280), H = el.clientHeight || 300;
+      const m = {l: 40, r: o.zones ? 76 : 16, t: 14, b: 28};
+      const times = [...new Set(series.flatMap(s => s.pts.map(p => p.t)))].sort((a, b) => a - b);
+      if (!times.length) { el.innerHTML = `<div class="empty">Sin lecturas en este período.</div>`; return; }
+      const index = new Map(times.map((t, i) => [t, i]));
+      const n = Math.max(times.length - 1, 1);
+      const X = (i) => times.length === 1 ? (m.l + W - m.r) / 2 : m.l + (W - m.l - m.r) * i / n;
+      const vals = series.flatMap(s => s.pts.map(p => p.v)).concat(o.include || []);
+      let lo = Math.min(...vals), hi = Math.max(...vals);
+      if (o.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+      const pad = (hi - lo) * 0.12 || 0.4; lo -= pad; hi += pad;
+      const Y = (v) => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo));
+      const {out: yt} = niceTicks(lo, hi, H < 260 ? 4 : 5);
+      let svg = "";
+      (o.zones || []).forEach(z => {
+        const a = Math.max(z.lo ?? lo, lo), b = Math.min(z.hi ?? hi, hi);
+        if (b <= a) return;
+        svg += `<rect class="${z.cls}" x="${m.l}" y="${Y(b)}" width="${W - m.l - m.r}" height="${Y(a) - Y(b)}"/>`;
+        if (z.label && Y(a) - Y(b) > 12) svg += `<text class="zl ${z.cls}" x="${W - m.r + 6}" y="${(Y(a) + Y(b)) / 2 + 4}">${esc(z.label)}</text>`;
+      });
+      (o.bands || []).forEach(z => {
+        const a = Math.max(z.lo, lo), b = Math.min(z.hi, hi);
+        if (b > a) svg += `<rect class="zband" x="${m.l}" y="${Y(b)}" width="${W - m.l - m.r}" height="${Y(a) - Y(b)}"/>`;
+      });
+      yt.forEach(v => {
+        svg += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/>`;
+        svg += `<text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(fmtN(v, Math.abs(v) < 10 ? 2 : 1))}</text>`;
+      });
+      if (o.zero && lo < 0 && hi > 0) svg += `<line class="axis0" x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+      // Fechas: primera lectura de cada rueda, sin pisarse.
+      let lastX = -1e9;
+      times.forEach((t, i) => {
+        const day = arDay(t);
+        if (i && arDay(times[i - 1]) === day) return;
+        const x = X(i);
+        if (x - lastX < 54) return;
+        lastX = x;
+        svg += `<line class="grid" x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke-dasharray="2 4"/>`;
+        svg += `<text x="${x}" y="${H - 8}" text-anchor="middle">${dm(day)}</text>`;
+      });
+      series.forEach(s => {
+        const d = s.pts.map((p, k) => `${k ? "L" : "M"}${X(index.get(p.t)).toFixed(1)},${Y(p.v).toFixed(1)}`).join("");
+        if (s.area) {
+          const first = X(index.get(s.pts[0].t)), last = X(index.get(s.pts[s.pts.length - 1].t));
+          svg += `<path class="a${s.key}" d="${d}L${last},${H - m.b}L${first},${H - m.b}Z"/>`;
+        }
+        svg += `<path class="line l${s.key}${s.dash ? " dash" : ""}" d="${d}"/>`;
+      });
+      (o.markers || []).forEach(p => {
+        if (index.has(p.t)) svg += `<circle class="ev" cx="${X(index.get(p.t))}" cy="${Y(p.v)}" r="5"><title>${esc(p.label)}</title></circle>`;
+      });
+      if (o.lastLabel && series[0]) {
+        const p = series[0].pts[series[0].pts.length - 1];
+        const x = X(index.get(p.t)), y = Y(p.v), txt = fmtN(p.v);
+        svg += `<circle class="f${series[0].key}" cx="${x}" cy="${y}" r="4.5"/>`;
+        const w = txt.length * 7 + 12, px = Math.min(x + 8, W - w - 2);
+        svg += `<rect class="lastpill" x="${px}" y="${y - 22}" rx="6" width="${w}" height="18"/><text class="lastt" x="${px + w / 2}" y="${y - 9}" text-anchor="middle">${esc(txt)}</text>`;
+      }
+      svg += `<line class="hair" id="hair" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`;
+      el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || "Gráfico")}">${svg}<g id="dots"></g></svg><div class="tip" hidden></div>`;
+
+      const svgEl = el.querySelector("svg"), tip = el.querySelector(".tip");
+      const hair = svgEl.querySelector("#hair"), dots = svgEl.querySelector("#dots");
+      const at = (s, t) => { // último punto de la serie hasta t
+        let a = 0, b = s.pts.length - 1, r = null;
+        while (a <= b) { const c = (a + b) >> 1; if (s.pts[c].t <= t) { r = s.pts[c]; a = c + 1; } else b = c - 1; }
+        return r;
       };
-      addLine(p40, "rgba(255,159,28,.95)");
-      addLine(p60, "rgba(255,209,102,.95)");
-      addLine(p75, "rgba(61,220,151,.95)");
-
-      Plotly.newPlot("chartHist", [{
-        x: vals,
-        type: "histogram",
-        nbinsx: 28,
-        marker: { color: "rgba(110,168,254,.45)" },
-        name: "1D"
-      }], {
-        margin: { l: 44, r: 18, t: 10, b: 36 },
-        paper_bgcolor: "rgba(0,0,0,0)",
-        plot_bgcolor: "rgba(0,0,0,0)",
-        xaxis: { gridcolor: "rgba(232,238,252,.08)", tickfont: { color: "rgba(232,238,252,.72)" }, ticksuffix: "%" },
-        yaxis: { gridcolor: "rgba(232,238,252,.08)", tickfont: { color: "rgba(232,238,252,.72)" } },
-        shapes,
-        annotations: [
-          { x: p40, y: 1, xref:"x", yref:"paper", text:"P40", showarrow:false, yanchor:"bottom", font:{color:"rgba(255,159,28,.95)"} },
-          { x: p60, y: 1, xref:"x", yref:"paper", text:"P60", showarrow:false, yanchor:"bottom", font:{color:"rgba(255,209,102,.95)"} },
-          { x: p75, y: 1, xref:"x", yref:"paper", text:"P75", showarrow:false, yanchor:"bottom", font:{color:"rgba(61,220,151,.95)"} },
-        ].filter(a => a.x !== null && a.x !== undefined && !Number.isNaN(a.x))
-      }, { displayModeBar: false, responsive: true });
+      const move = (ev) => {
+        const box = svgEl.getBoundingClientRect();
+        const x = ev.clientX - box.left;
+        const i = Math.max(0, Math.min(n, Math.round((x - m.l) / (W - m.l - m.r) * n)));
+        const t = times[Math.min(i, times.length - 1)];
+        const hx = X(i);
+        hair.setAttribute("x1", hx); hair.setAttribute("x2", hx); hair.setAttribute("visibility", "visible");
+        let rows = "", dd = "";
+        series.forEach(s => {
+          const p = at(s, t);
+          if (!p) return;
+          rows += `<div><i style="background:var(--${s.color})"></i>${esc(s.name)} <b>${esc(fmtN(p.v))}${s.unit || " %"}</b></div>`;
+          if (p.t === t) dd += `<circle class="f${s.key}" cx="${hx}" cy="${Y(p.v)}" r="4"/>`;
+        });
+        dots.innerHTML = dd;
+        tip.innerHTML = `<div style="opacity:.7">${esc(arDateTime.format(t))} h</div>${rows}`;
+        tip.hidden = false;
+        const tw = tip.offsetWidth;
+        tip.style.left = `${hx + 12 + tw > W ? hx - tw - 12 : hx + 12}px`;
+        tip.style.top = `${m.t}px`;
+      };
+      const leave = () => { tip.hidden = true; hair.setAttribute("visibility", "hidden"); dots.innerHTML = ""; };
+      svgEl.addEventListener("pointermove", move);
+      svgEl.addEventListener("pointerdown", move);
+      svgEl.addEventListener("pointerleave", leave);
     }
 
-    function plotEvents(events) {
-      const t = (events || []).map(e => e.t);
-      const v = (events || []).map(e => e.v);
-      const txt = (events || []).map(e => `${e.from} → ${e.to}`);
+    // Curva de tasas: plazo (escala raíz) contra TNA, ahora y una semana antes.
+    function curveChart(el, now, before, beforeDay) {
+      const W = Math.max(el.clientWidth || 400, 260), H = el.clientHeight || 300;
+      const m = {l: 40, r: 24, t: 26, b: 34};
+      const terms = Object.keys(now).filter(t => num(now[t])).sort((a, b) => parseInt(a) - parseInt(b));
+      if (terms.length < 2) { el.innerHTML = `<div class="empty">Hacen falta al menos dos plazos para dibujar la curva.</div>`; return; }
+      const days = terms.map(t => parseInt(t));
+      const sx = (d) => Math.sqrt(d);
+      const x0 = sx(Math.min(...days)), x1 = sx(Math.max(...days));
+      const X = (d) => m.l + (W - m.l - m.r) * (sx(d) - x0) / (x1 - x0 || 1);
+      const vals = terms.flatMap(t => [now[t], before?.[t]]).filter(num);
+      let lo = Math.min(...vals), hi = Math.max(...vals);
+      const pad = (hi - lo) * 0.25 || 0.5; lo -= pad; hi += pad;
+      const Y = (v) => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo));
+      let svg = "";
+      niceTicks(lo, hi, 4).out.forEach(v => {
+        svg += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(fmtN(v, 1))}</text>`;
+      });
+      terms.forEach(t => {
+        const d = parseInt(t);
+        svg += `<line class="grid" x1="${X(d)}" x2="${X(d)}" y1="${m.t}" y2="${H - m.b}" stroke-dasharray="2 4"/><text x="${X(d)}" y="${H - 10}" text-anchor="middle" style="font-weight:700">${esc(t)}</text>`;
+      });
+      const path = (src) => terms.filter(t => num(src?.[t])).map((t, k) => `${k ? "L" : "M"}${X(parseInt(t))},${Y(src[t])}`).join("");
+      const prevTerms = terms.filter(t => num(before?.[t]));
+      if (prevTerms.length >= 2) svg += `<path class="line lspread dash" style="opacity:.55" d="${path(before)}"/>`;
+      prevTerms.forEach(t => { svg += `<circle cx="${X(parseInt(t))}" cy="${Y(before[t])}" r="3.5" class="fspread" style="opacity:.55"/>`; });
+      svg += `<path class="line l1D" style="stroke-width:3" d="${path(now)}"/>`;
+      terms.forEach((t, k) => {
+        const x = X(parseInt(t)), y = Y(now[t]);
+        const anchor = k === 0 ? "start" : k === terms.length - 1 ? "end" : "middle";
+        svg += `<circle class="f${t}" cx="${x}" cy="${y}" r="6" stroke="var(--panel)" stroke-width="2"/>`;
+        svg += `<text class="ptl l1D" x="${x}" y="${y - 12}" text-anchor="${anchor}">${esc(fmtN(now[t]))}</text>`;
+      });
+      el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva de tasas por plazo">${svg}</svg>`;
+      const leg = document.getElementById("curveLegend");
+      if (leg) leg.innerHTML = `<span><i style="background:var(--t1);height:3px"></i>Última lectura</span>`
+        + (prevTerms.length >= 2 ? `<span><i style="background:var(--spread);opacity:.55"></i>Cierre del ${esc(dm(beforeDay))}</span>` : "");
+    }
 
-      Plotly.newPlot("chartEvents", [{
-        x: t,
-        y: v,
-        type: "scatter",
-        mode: "markers",
-        marker: { size: 9, color: "rgba(255,209,102,.9)" },
-        text: txt,
-        hovertemplate: "%{x}<br>%{text}<br>%{y:.2f}%<extra></extra>"
-      }], {
-        margin: { l: 44, r: 18, t: 10, b: 36 },
-        paper_bgcolor: "rgba(0,0,0,0)",
-        plot_bgcolor: "rgba(0,0,0,0)",
-        xaxis: { gridcolor: "rgba(232,238,252,.08)", tickfont: { color: "rgba(232,238,252,.72)" } },
-        yaxis: { gridcolor: "rgba(232,238,252,.08)", tickfont: { color: "rgba(232,238,252,.72)" }, ticksuffix:"%" },
-      }, { displayModeBar: false, responsive: true });
+    function histChart(el, values, p, current) {
+      const W = Math.max(el.clientWidth || 400, 260), H = el.clientHeight || 240;
+      const m = {l: 34, r: 14, t: 22, b: 28};
+      if (values.length < 3) { el.innerHTML = `<div class="empty">Todavía hay pocas lecturas para la distribución.</div>`; return; }
+      let lo = Math.min(...values), hi = Math.max(...values);
+      if (num(current)) { lo = Math.min(lo, current); hi = Math.max(hi, current); }
+      if (hi - lo < 0.2) { lo -= 0.1; hi += 0.1; }
+      const bins = Math.min(24, Math.max(8, Math.round(Math.sqrt(values.length) * 2)));
+      const w = (hi - lo) / bins, counts = new Array(bins).fill(0);
+      values.forEach(v => counts[Math.min(bins - 1, Math.floor((v - lo) / w))]++);
+      const top = Math.max(...counts);
+      const X = (v) => m.l + (W - m.l - m.r) * (v - lo) / (hi - lo);
+      const Y = (c) => m.t + (H - m.t - m.b) * (1 - c / top);
+      let svg = "";
+      niceTicks(0, top, 3).out.forEach(c => { svg += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(c)}" y2="${Y(c)}"/><text x="${m.l - 6}" y="${Y(c) + 4}" text-anchor="end">${c}</text>`; });
+      counts.forEach((c, i) => {
+        if (!c) return;
+        const mid = lo + w * (i + .5), b = bandOf(mid, p);
+        const cls = {BAJA: "hb0", ACEPTABLE: "hb1", BUENA: "hb2", EXCELENTE: "hb3"}[b] || "hb1";
+        svg += `<rect class="${cls}" x="${X(lo + w * i) + 1}" y="${Y(c)}" width="${Math.max(X(lo + w * (i + 1)) - X(lo + w * i) - 2, 1)}" height="${Y(0) - Y(c)}" rx="3"><title>${esc(fmtN(lo + w * i))}–${esc(fmtN(lo + w * (i + 1)))} %: ${c} lecturas</title></rect>`;
+      });
+      niceTicks(lo, hi, W < 420 ? 4 : 6).out.forEach(v => { svg += `<text x="${X(v)}" y="${H - 8}" text-anchor="middle">${esc(fmtN(v, 1))}</text>`; });
+      if (num(current)) {
+        svg += `<line class="nowline" x1="${X(current)}" x2="${X(current)}" y1="${m.t - 4}" y2="${H - m.b}"/>`;
+        const anchor = X(current) > W - 90 ? "end" : X(current) < 90 ? "start" : "middle";
+        svg += `<text class="nowt" x="${X(current)}" y="${m.t - 9}" text-anchor="${anchor}">Última ${esc(fmtN(current))} %</text>`;
+      }
+      el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribución de la tasa 1D">${svg}</svg>`;
+    }
+
+    function sparkline(id, list, cls) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const v = list.map(p => p.v);
+      if (v.length < 2) { el.innerHTML = ""; return; }
+      const W = 96, H = 30, lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
+      const d = v.map((y, i) => `${i ? "L" : "M"}${(i / (v.length - 1) * (W - 4) + 2).toFixed(1)},${(H - 3 - (y - lo) / r * (H - 6)).toFixed(1)}`).join("");
+      el.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      el.setAttribute("preserveAspectRatio", "none");
+      el.innerHTML = `<path d="${d}" fill="none" stroke="var(--${cls})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    }
+
+    function renderAggregates(agg, period, terms) {
+      const el = document.getElementById("chartAgg");
+      const periods = new Map();
+      terms.forEach(t => ((agg?.[period]?.[t]) || []).forEach(r => {
+        if (!periods.has(r.period)) periods.set(r.period, {start: r.start, rows: {}});
+        periods.get(r.period).rows[t] = r;
+      }));
+      const list = [...periods.entries()].sort((a, b) => String(a[1].start).localeCompare(String(b[1].start))).slice(-8);
+      if (!list.length) { el.innerHTML = `<div class="empty">Sin datos agrupados todavía.</div>`; return; }
+      const all = list.flatMap(([, p]) => Object.values(p.rows).flatMap(r => [r.min, r.max])).filter(num);
+      const lo = Math.min(...all) - 0.1, hi = Math.max(...all) + 0.1;
+      const P = (v) => `${((v - lo) / (hi - lo) * 100).toFixed(2)}%`;
+      const color = {"1D": "t1", "7D": "t7", "30D": "t30"};
+      el.innerHTML = list.map(([name, p]) => {
+        const label = period === "weekly" ? `Semana ${esc(String(name).split("S").pop())}` : esc(name);
+        const start = /^\d{4}-\d{2}-\d{2}$/.test(p.start || "") ? `desde ${dm(p.start)}` : "";
+        const bars = terms.filter(t => p.rows[t]).map(t => {
+          const r = p.rows[t], c = color[t] || "t1";
+          return `<div class="rng" title="${esc(t)}: mín ${esc(fmtN(r.min))} · prom ${esc(fmtN(r.avg))} · máx ${esc(fmtN(r.max))} · cierre ${esc(fmtN(r.close))} (${esc(r.n)} lecturas)">
+            <span class="r" style="left:${P(r.min)};width:calc(${P(r.max)} - ${P(r.min)});background:var(--${c})"></span>
+            <span class="a" style="left:${P(r.avg)};background:var(--${c})"></span>
+            <span class="c" style="left:${P(r.close)}"></span></div>`;
+        }).join("");
+        return `<div class="aggRow"><div class="per">${label}<small>${start}</small></div><div class="aggBars">${bars}</div></div>`;
+      }).join("") + `<div class="aggScale"><span>${esc(fmtN(lo + 0.1, 1))} %</span><span>${esc(fmtN(hi - 0.1, 1))} %</span></div>`;
     }
 
     // Dos intervalos de consulta más cinco minutos de margen para GitHub Actions.
@@ -647,6 +889,11 @@
       if (!Number.isFinite(timestamp) || timestamp > now) return "Sin fecha de lectura verificable";
       const label = unavailable || now - timestamp >= STALE_AFTER_MS ? "Último dato válido" : "Dato de mercado";
       return `${label}: ${argentinaDate.format(timestamp)} (Argentina)`;
+    }
+
+    function marketOpen(now) {
+      const local = new Date(now - AR_MS);
+      return local.getUTCDay() >= 1 && local.getUTCDay() <= 5 && local.getUTCHours() >= 11 && local.getUTCHours() < 17;
     }
 
     function renderFreshness(payload, fetchFailed = false, now = Date.now()) {
@@ -668,6 +915,23 @@
       if (fetchFailed) parts.push("No se pudo actualizar el tablero; se muestran los últimos datos cargados");
       document.getElementById("subtitle").textContent = parts.join(" · ");
 
+      // Estado en vivo de la barra superior.
+      const clock = syntheticDemo && Number.isFinite(checkedTime) ? checkedTime : now;
+      const updated = Date.parse(k.updated_at);
+      const fresh = Number.isFinite(updated) && updated <= clock && clock - updated < STALE_AFTER_MS;
+      const status = document.getElementById("status");
+      if (fresh && !unavailable) {
+        status.className = "status live";
+        status.textContent = `En vivo · ${arTime.format(updated)} h`;
+      } else if (marketOpen(clock) && (unavailable || Number.isFinite(updated))) {
+        status.className = "status warn";
+        status.textContent = unavailable ? "BYMA no responde · reintentando" : "Esperando la próxima lectura";
+      } else {
+        status.className = "status";
+        status.textContent = Number.isFinite(updated)
+          ? `Mercado cerrado · último dato ${arDateTime.format(updated)} h` : "Mercado cerrado";
+      }
+
       // Only the HTML generated by scripts/simular.py has the synthetic marker.
       // Replay the sample at its simulated time so the demo works on any day.
       demoComparisonTime = syntheticDemo ? checkedTime : NaN;
@@ -684,100 +948,232 @@
       }
     }
 
+    function renderSignals(sen, now) {
+      const box = document.getElementById("sigs"), stamp = document.getElementById("sigStamp");
+      const counts = document.getElementById("sigCounts"), fine = document.getElementById("sigFine");
+      const items = (sen?.items || []).filter(s => s && s.etiqueta);
+      const asOf = Date.parse(sen?.as_of);
+      const live = !!sen?.vigente && Number.isFinite(asOf) && now - asOf < STALE_AFTER_MS;
+      stamp.className = live ? "stamp on" : "stamp";
+      stamp.textContent = !sen ? "Sin datos" : live ? `Vigentes · ${arTime.format(asOf)} h`
+        : Number.isFinite(asOf) ? `Última lectura · ${arDateTime.format(asOf)} h` : "Sin lecturas";
+      if (!items.length) {
+        box.className = "sigs";
+        box.innerHTML = `<div class="empty" style="grid-column:1/-1">${sen
+          ? "Todavía no hay señales: necesitan historial de varias ruedas y una lectura de BYMA."
+          : "Las señales aparecen con la próxima corrida del bot."}</div>`;
+        counts.innerHTML = "";
+      } else {
+        const order = {verde: 0, rojo: 1, amarillo: 2};
+        const sorted = [...items].sort((a, b) => (order[a.nivel] ?? 3) - (order[b.nivel] ?? 3));
+        box.className = live ? "sigs" : "sigs stale";
+        box.innerHTML = sorted.map(s => {
+          const nivel = ["verde", "amarillo", "rojo"].includes(s.nivel) ? s.nivel : "amarillo";
+          return `<div class="sig ${nivel}"><div class="lab"><span aria-hidden="true">${esc(s.color || "")}</span>${esc(s.etiqueta)}</div><p>${esc(s.texto || "")}</p></div>`;
+        }).join("");
+        const c = {verde: 0, amarillo: 0, rojo: 0};
+        items.forEach(s => { if (s.nivel in c) c[s.nivel]++; });
+        counts.innerHTML = [["verde", "🟢"], ["amarillo", "🟡"], ["rojo", "🔴"]]
+          .filter(([k]) => c[k]).map(([k, e]) => `<span class="tag ${k}">${e} ${c[k]}</span>`).join("");
+      }
+      const costs = num(sen?.comision_anual) ? ` Costos de referencia: comisión ${fmtN(sen.comision_anual, 1)} % anual más derechos de BYMA e IVA.` : "";
+      fine.textContent = (live || !items.length ? "" : "Fuera de horario o sin lectura nueva: son las señales de la última lectura, no vigentes. ")
+        + (sen?.aviso || "Señales orientativas con datos pasados. No son recomendación de inversión.") + costs;
+    }
+
+    function renderBand(value, p, sorted60, liveBand) {
+      const band = liveBand && BANDS[liveBand] ? liveBand : bandOf(value, p);
+      const meta = BANDS[band];
+      const tag = document.getElementById("bandTag");
+      tag.className = `tag ${meta ? meta.nivel : "gris"}`;
+      tag.textContent = meta ? `${meta.emoji} [${band}]` : "Sin historial";
+      document.getElementById("bandValue").innerHTML = num(value) ? `${esc(fmtN(value))}<small>% TNA</small>` : "—";
+      const g = document.getElementById("gauge"), note = document.getElementById("bandNote");
+      if (!meta || sorted60.length < 2) {
+        g.innerHTML = "";
+        note.textContent = "Las bandas necesitan historial de 60 días.";
+        return band;
+      }
+      const lo = Math.min(sorted60[0], value), hi = Math.max(sorted60[sorted60.length - 1], value);
+      const P = (v) => Math.max(0, Math.min(100, (v - lo) / (hi - lo || 1) * 100));
+      const cuts = [P(p.p40), P(p.p60), P(p.p75)];
+      g.innerHTML = `<div class="pin" style="left:${P(value)}%">${esc(fmtN(value))}</div>
+        <div class="bar"><span class="z0" style="width:${cuts[0]}%"></span><span class="z1" style="width:${cuts[1] - cuts[0]}%"></span><span class="z2" style="width:${cuts[2] - cuts[1]}%"></span><span class="z3" style="width:${100 - cuts[2]}%"></span></div>
+        <div class="ticks">${[["P40", p.p40], ["P60", p.p60], ["P75", p.p75]].map(([k, v]) => `<span style="left:${P(v)}%">${k} ${esc(fmtN(v))}</span>`).join("")}</div>
+        <div class="ends"><span>Mín ${esc(fmtN(lo))}</span><span>Máx ${esc(fmtN(hi))}</span></div>`;
+      const below = sorted60.filter(v => v < value).length / sorted60.length * 100;
+      note.textContent = `Más alta que el ${Math.round(below)} % de las ${sorted60.length} lecturas de los últimos 60 días.`;
+      return band;
+    }
+
+    let rangeDays = 30, aggPeriod = "weekly";
+    const shownTerms = new Set(["1D", "7D", "30D"]);
+    let current = null; // datos ya preparados para redibujar
+
+    function drawCharts() {
+      if (!current) return;
+      const {series, ref, p, events, payload, terms} = current;
+      const spread = series.spread;
+      mount("chartBands", el => lineChart(el, {
+        label: "Tasa 1D con bandas de percentiles",
+        series: [{key: "1D", name: "1D", color: "t1", pts: sinceDays(series["1D"] || [], rangeDays, ref), area: true}],
+        zones: num(p.p40) ? [
+          {hi: p.p40, cls: "zb", label: "BAJA"}, {lo: p.p40, hi: p.p60, cls: "za", label: "ACEPTABLE"},
+          {lo: p.p60, hi: p.p75, cls: "zg", label: "BUENA"}, {lo: p.p75, cls: "ze", label: "EXCELENTE"},
+        ] : [],
+        include: num(p.p40) ? [p.p40, p.p75] : [],
+        markers: events.filter(e => e.t >= ref - rangeDays * 864e5),
+        lastLabel: true,
+      }));
+      mount("chartRates", el => lineChart(el, {
+        label: "Tasas 1D, 7D y 30D",
+        series: terms.filter(t => shownTerms.has(t)).map(t => ({
+          key: t, name: t, color: {"1D": "t1", "7D": "t7", "30D": "t30"}[t] || "t1",
+          pts: sinceDays(series[t] || [], rangeDays, ref),
+        })),
+      }));
+      plotSpread(spread, ref);
+      const v60 = sinceDays(series["1D"] || [], 60, ref).map(x => x.v);
+      const last1 = (series["1D"] || []).slice(-1)[0];
+      mount("chartHist", el => histChart(el, v60, p, last1?.v));
+      const lastOf = (t) => (series[t] || []).slice(-1)[0];
+      const nowRates = {}, before = {};
+      let beforeDay = "";
+      terms.forEach(t => {
+        const l = lastOf(t);
+        if (l) nowRates[t] = l.v;
+        const cl = closes((series[t] || []).filter(x => x.t <= ref - 6.5 * 864e5));
+        const c = cl[cl.length - 1];
+        if (c) { before[t] = c.v; if (c.day > beforeDay) beforeDay = c.day; }
+      });
+      mount("chartCurve", el => curveChart(el, nowRates, before, beforeDay));
+      renderAggregates(payload.aggregates, aggPeriod, terms.filter(t => shownTerms.has(t)));
+    }
+
     function render(payload) {
-      document.getElementById("loading")?.remove();
-      const oldPeriod = document.querySelector("#aggPeriod button.on")?.dataset.v;
-      buildLayoutSkeleton();
-
       const k = payload.kpis || {};
-      const pctls = payload.pctls?.["1D"] || {};
-      const band = bandMeta(k.band_1d);
+      const p = payload.pctls?.["1D"] || {};
+      const terms = (payload.meta?.terms || k.terms || ["1D", "7D", "30D"]).filter(t => /^\d+D$/.test(t));
+      const raw = payload.data?.series || {};
+      const series = {spread: pts(raw.spread_7d_1d)};
+      terms.forEach(t => { series[t] = pts(raw[t]); });
+      const all = terms.flatMap(t => series[t]).map(x => x.t);
+      const ref = all.length ? Math.max(...all) : Date.now();
+      const last = (t) => (series[t] || []).slice(-1)[0];
+      const lastV = (t) => k[`last_${t.toLowerCase()}`] ?? payload.data?.last?.[t] ?? last(t)?.v ?? null;
+      const events = (payload.events?.band_changes_1d || []).map(e => ({
+        t: Date.parse(e.t), v: Number(e.v), label: `${e.from} → ${e.to} · ${fmtN(e.v)} %`,
+      })).filter(e => Number.isFinite(e.t) && Number.isFinite(e.v));
+      current = {series, ref, p, events, payload, terms};
 
-      const obsTerms = k.observed_terms || {};
-      const termNote = (t) => obsTerms[t] ? ` · plazo real ${obsTerms[t]} días` : "";
-
-      const terms = payload.meta?.terms || ["1D", "7D"];
-      const lastOf = (t) => k[`last_${t.toLowerCase()}`] ?? payload?.data?.last?.[t] ?? null;
-      const thr = payload.thresholds || {};
-      const thrHint = (t) => {
-        const parts = [];
-        if (thr.sube?.[t] != null) parts.push(`avisa ≥ ${fmtPct(thr.sube[t])}`);
-        if (thr.baja?.[t] != null) parts.push(`avisa ≤ ${fmtPct(thr.baja[t])}`);
-        if (parts.length) return "Umbral fijo: " + parts.join(" · ");
-        const ad = payload.adaptive?.bands?.[t];
-        if (ad && ad.low != null) {
-          const fb = payload.adaptive?.feedback?.[t];
-          const fbTxt = fb ? ` · 👍 ${fb.up || 0} / 🔕 ${fb.down || 0}` : "";
-          return `Normal a las ${payload.adaptive.hour} hs: ${fmtPct(ad.low)} – ${fmtPct(ad.high)} (k=${Number(ad.k).toFixed(2)})${fbTxt}`;
-        }
-        if (ad) return `Umbral adaptativo: juntando historial (${ad.n || 0} lecturas)`;
-        return "Sin umbral de alerta";
-      };
-
-      renderFreshness(payload);
-
-      document.getElementById("kpi1d").textContent = fmtPct(lastOf("1D"));
-      document.getElementById("kpi7d").textContent = fmtPct(lastOf("7D"));
-      document.getElementById("kpi30d").textContent = fmtPct(lastOf("30D"));
-      document.getElementById("kpiSpread").textContent = (k.spread_7d_1d == null) ? "—" : `${Number(k.spread_7d_1d).toFixed(2)} pts`;
-
-      document.getElementById("kpi1dHint").innerHTML =
-        `P40 ${fmtPct(pctls.p40)} · P60 ${fmtPct(pctls.p60)} · P75 ${fmtPct(pctls.p75)}${termNote("1D")}<br>${thrHint("1D")}`;
-
-      document.getElementById("kpi7dHint").textContent = thrHint("7D") + termNote("7D");
-      document.getElementById("kpi30dHint").textContent = thrHint("30D") + termNote("30D");
-
-
-      document.getElementById("kpiBand").innerHTML =
-        `<span class="badge"><span class="dot ${band.dot}"></span>${band.label}</span>`;
-      document.getElementById("kpiBandHint").textContent =
-        (pctls?.n ? `Ventana percentiles: 60D · n=${pctls.n}` : "Sin histórico suficiente");
-
-      document.getElementById("footerLeft").textContent =
-        `Generado: ${fmtDate(payload.generated_at)} · CSV: ${payload.meta?.csv_path || "—"}`;
-      document.getElementById("footerRight").innerHTML =
-        `Datos estáticos para GitHub Pages · <a href="${DATA_URL}" target="_blank" rel="noreferrer">Ver JSON</a>`;
-
-      const rangeSel = document.getElementById("range");
-      const modeSel = document.getElementById("seriesMode");
-
-      function rerenderCharts() {
-        const days = Number(rangeSel.value);
-        const mode = modeSel.value;
-
-        const series = payload?.data?.series || {};
-        const visible = mode === "all" ? terms : terms.filter(t => t === mode);
-        const filtered = {};
-        terms.forEach(t => filtered[t] = filterByDays(series[t] || [], days));
-        const sp = filterByDays(series["spread_7d_1d"] || [], days);
-
-        plotRates(filtered, visible, thr, payload.adaptive?.bands);
-        plotSpread(sp);
-        plotAggregates(payload.aggregates, aggPeriod, visible);
-
-        const s1_60 = filterByDays(series["1D"] || [], 60);
-        plotHistogram(s1_60, pctls);
-
-        const ev = filterByDays(payload?.events?.band_changes_1d || [], days);
-        plotEvents(ev);
+      // Banda y titular.
+      const v1 = lastV("1D");
+      const sorted60 = sinceDays(series["1D"] || [], 60, ref).map(x => x.v).sort((a, b) => a - b);
+      const band = renderBand(v1, p, sorted60, ["EXCELENTE", "BUENA", "ACEPTABLE", "BAJA"].includes(k.band_1d) ? k.band_1d : null);
+      const head = document.getElementById("headline"), lede = document.getElementById("lede");
+      if (num(v1)) {
+        const word = {EXCELENTE: "excelente", BUENA: "buena", ACEPTABLE: "aceptable", BAJA: "baja"}[band];
+        head.innerHTML = `La caución 1D paga <span class="num">${esc(fmtN(v1))} %</span>${word ? `: banda ${esc(word)}` : ""}`;
+        const extra = [];
+        if (num(lastV("7D"))) extra.push(`7D ${fmtP(lastV("7D"))}`);
+        if (num(lastV("30D"))) extra.push(`30D ${fmtP(lastV("30D"))}`);
+        const s = (payload.senales?.items || []).find(x => x.nivel === "verde");
+        lede.textContent = (extra.length ? `${extra.join(" · ")} de TNA.` : "")
+          + (s ? ` Señal destacada: ${s.etiqueta}.` : "");
+      } else {
+        head.textContent = "Sin tasas de caución cargadas todavía";
+        lede.textContent = "El bot publica las tasas de BYMA en días hábiles de 11 a 17 h.";
       }
 
-      let aggPeriod = oldPeriod === "monthly" ? "monthly" : "weekly";
-      document.querySelectorAll("#aggPeriod button").forEach(btn => {
-        btn.classList.toggle("on", btn.dataset.v === aggPeriod);
-        btn.addEventListener("click", () => {
-          aggPeriod = btn.dataset.v;
-          document.querySelectorAll("#aggPeriod button").forEach(b => b.classList.toggle("on", b === btn));
-          document.getElementById("aggTitle").textContent = aggPeriod === "weekly" ? "semana" : "mes";
-          rerenderCharts();
-        });
+      renderSignals(payload.senales, Date.now());
+
+      // Tarjetas por plazo: valor, cambio contra el cierre anterior y minigráfico.
+      const adaptive = payload.adaptive?.bands || {};
+      const obs = k.observed_terms || {};
+      const ids = {"1D": "1d", "7D": "7d", "30D": "30d"};
+      Object.entries(ids).forEach(([t, id]) => {
+        const v = lastV(t);
+        document.getElementById(`kpi${id}`).innerHTML = num(v) ? `${esc(fmtN(v))}<small>%</small>` : "—";
+        const cl = closes(series[t] || []);
+        const lastPt = last(t);
+        const prev = lastPt ? cl.filter(c => c.day < arDay(lastPt.t)).slice(-1)[0] : null;
+        const dEl = document.getElementById(`delta${id}`);
+        if (prev && num(v)) {
+          const d = v - prev.v;
+          dEl.className = `delta ${d > 0.004 ? "up" : d < -0.004 ? "down" : "flat"}`;
+          dEl.textContent = `${d > 0.004 ? "▲" : d < -0.004 ? "▼" : "■"} ${fmtS(d)} pts vs cierre del ${dm(prev.day)}`;
+        } else { dEl.className = "delta flat"; dEl.textContent = ""; }
+        sparkline(`spark${id}`, cl.slice(-12), {"1D": "t1", "7D": "t7", "30D": "t30"}[t]);
+        const ad = adaptive[t];
+        const hints = [];
+        if (ad && num(ad.low) && num(ad.high)) hints.push(`Normal a las ${esc(payload.adaptive.hour)} h: ${esc(fmtN(ad.low))}–${esc(fmtN(ad.high))} %`);
+        if (obs[t]) hints.push(`plazo real ${esc(obs[t])} días`);
+        if (t === "1D" && num(p.p40)) hints.push(`P40 ${esc(fmtN(p.p40))} · P60 ${esc(fmtN(p.p60))} · P75 ${esc(fmtN(p.p75))}`);
+        document.getElementById(`kpi${id}Hint`).innerHTML = hints.join("<br>");
       });
+      const spLast = num(k.spread_7d_1d) ? Number(k.spread_7d_1d) : series.spread.slice(-1)[0]?.v;
+      document.getElementById("kpiSpread").innerHTML = num(spLast) ? `${esc(fmtS(spLast))}<small>pts</small>` : "—";
+      const spCl = closes(series.spread);
+      sparkline("sparkSpread", spCl.slice(-12), "spread");
+      const sp60 = sinceDays(series.spread, 60, ref).map(x => x.v).sort((a, b) => a - b);
+      const med = quantile(sp60, .5);
+      const spLastPt = series.spread.slice(-1)[0];
+      const spPrev = spLastPt ? spCl.filter(c => c.day < arDay(spLastPt.t)).slice(-1)[0] : null;
+      const dsp = document.getElementById("deltaSpread");
+      if (spPrev && num(spLast)) {
+        const d = spLast - spPrev.v;
+        dsp.className = `delta ${d > 0.004 ? "up" : d < -0.004 ? "down" : "flat"}`;
+        dsp.textContent = `${d > 0.004 ? "▲" : d < -0.004 ? "▼" : "■"} ${fmtS(d)} pts vs cierre del ${dm(spPrev.day)}`;
+      } else { dsp.textContent = ""; }
+      document.getElementById("spreadHint").textContent = num(med) ? `Mediana de 60 días: ${fmtS(med)} pts` : "";
 
-      rangeSel.addEventListener("change", rerenderCharts);
-      modeSel.addEventListener("change", rerenderCharts);
+      document.getElementById("footerLeft").textContent =
+        `Fuente: BYMA (tasas), ArgentinaDatos (plazo fijo, inflación y billeteras) · Generado ${argentinaDate.format(Date.parse(payload.generated_at) || Date.now())} h`;
+      document.getElementById("footerRight").innerHTML =
+        `<a href="${DATA_URL}" target="_blank" rel="noreferrer">Datos en JSON</a> · <a href="https://github.com/mellialiaga/ars-repo-rate-alerts" target="_blank" rel="noreferrer">Código en GitHub</a>`;
 
-      document.getElementById("aggTitle").textContent = aggPeriod === "weekly" ? "semana" : "mes";
-      rerenderCharts();
+      renderFreshness(payload);
+      drawCharts();
+    }
+
+    function initChrome() {
+      const press = (group, btn) => group.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      const range = document.getElementById("range");
+      range.addEventListener("click", e => {
+        const b = e.target.closest("button[data-d]");
+        if (!b) return;
+        rangeDays = Number(b.dataset.d); press(range, b); drawCharts();
+      });
+      const agg = document.getElementById("aggPeriod");
+      agg.addEventListener("click", e => {
+        const b = e.target.closest("button[data-v]");
+        if (!b) return;
+        aggPeriod = b.dataset.v; press(agg, b);
+        document.getElementById("aggTitle").textContent = aggPeriod === "weekly" ? "semana" : "mes";
+        drawCharts();
+      });
+      document.getElementById("termChips").addEventListener("click", e => {
+        const b = e.target.closest("button[data-t]");
+        if (!b) return;
+        const t = b.dataset.t;
+        if (shownTerms.has(t) && shownTerms.size > 1) shownTerms.delete(t); else shownTerms.add(t);
+        document.querySelectorAll("#termChips button").forEach(x => x.setAttribute("aria-pressed", String(shownTerms.has(x.dataset.t))));
+        drawCharts();
+      });
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("caucionar-tema", root.dataset.theme); } catch (_) { /* sin almacenamiento */ }
+      });
+      if (typeof ResizeObserver === "function") {
+        let w = 0;
+        const ro = new ResizeObserver(() => {
+          const nw = document.body.clientWidth;
+          if (nw !== w) { w = nw; charts.forEach((draw, el) => draw(el)); }
+        });
+        ro.observe(document.body);
+      }
     }
 
     // No borres una lectura válida si una actualización del JSON falla.
@@ -808,9 +1204,11 @@
         console.error("dashboard refresh:", e);
         lastFetchFailed = true;
         if (!lastPayload) {
-          document.getElementById("loading")?.remove();
-          buildLayoutSkeleton();
+          document.getElementById("headline").textContent = "No se pudieron cargar las tasas";
           document.getElementById("subtitle").textContent = "No se pudieron cargar los datos del tablero";
+          const status = document.getElementById("status");
+          status.className = "status warn";
+          status.textContent = "Sin conexión con los datos";
         }
       } finally {
         if (lastPayload) renderFreshness(lastPayload, lastFetchFailed);
@@ -818,11 +1216,15 @@
       }
     }
 
+    if (typeof window !== "undefined") initChrome();
     refresh();
     setInterval(refresh, REFRESH_MS);
     // La fecha puede vencer con la pestaña abierta, aun sin un archivo nuevo.
     setInterval(() => {
-      if (lastPayload) renderFreshness(lastPayload, lastFetchFailed);
+      if (lastPayload) {
+        renderFreshness(lastPayload, lastFetchFailed);
+        renderSignals(lastPayload.senales, Date.now());
+      }
     }, 15000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
