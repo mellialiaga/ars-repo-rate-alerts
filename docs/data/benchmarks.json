@@ -1,11 +1,11 @@
 {
-  "fetched_at": "2026-12-21T14:10:20+00:00",
+  "fetched_at": "2026-12-22T14:10:23+00:00",
   "fuente": "ArgentinaDatos",
   "plazo_fijo": {
-    "tna_promedio": 20.95,
-    "tna_max": 24.15,
-    "entidad_max": "BANCO DE COMERCIO S.A.",
-    "n_bancos": 33
+    "tna_promedio": 21.02,
+    "tna_max": 24.25,
+    "entidad_max": "BANCO MERIDIAN S.A.",
+    "n_bancos": 32
   },
   "inflacion": {
     "mensual": 1.5,
@@ -17,21 +17,21 @@
       {
         "fondo": "Super Ahorro Plus - Clase B",
         "tna": 28.2,
-        "patrimonio": 143656654728.44,
+        "patrimonio": 143656654728.61,
         "dias": 1,
         "fecha": "2026-12-18"
       },
       {
         "fondo": "Super Ahorro Plus - Clase H",
         "tna": 28.2,
-        "patrimonio": 93194104764.58,
+        "patrimonio": 93194104764.59,
         "dias": 1,
         "fecha": "2026-12-18"
       },
       {
         "fondo": "Super Ahorro Plus - Clase A",
         "tna": 27.25,
-        "patrimonio": 1458533902509.16,
+        "patrimonio": 1458533902483.3,
         "dias": 1,
         "fecha": "2026-12-18"
       },
@@ -80,7 +80,7 @@
       {
         "fondo": "MEGAQM Pesos - Clase B",
         "tna": 21.52,
-        "patrimonio": 434548907044.34,
+        "patrimonio": 433856307044.34,
         "dias": 1,
         "fecha": "2026-12-18"
       },
@@ -94,7 +94,7 @@
       {
         "fondo": "Premier Renta CP en Pesos - Clase C",
         "tna": 21.46,
-        "patrimonio": 786521065144.59,
+        "patrimonio": 666020911796.45,
         "dias": 1,
         "fecha": "2026-12-18"
       },
@@ -136,7 +136,7 @@
       {
         "fondo": "Adcap Ahorro Pesos Fondo de Dinero - Clase B",
         "tna": 21.15,
-        "patrimonio": 377283935476.48,
+        "patrimonio": 377999718651.33,
         "dias": 1,
         "fecha": "2026-12-18"
       },
@@ -150,7 +150,7 @@
       {
         "fondo": "Pellegrini Liquidez Pesos - Clase C",
         "tna": 21.09,
-        "patrimonio": 223324294790.33,
+        "patrimonio": 254231294935.38,
         "dias": 1,
         "fecha": "2026-12-18"
       }
