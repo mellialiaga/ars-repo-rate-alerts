@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-22T18:10:21+00:00",
+  "generated_at": "2026-12-22T19:10:22+00:00",
   "quality": "ok",
   "meta": {
     "csv_path": "docs/data/history.csv",
-    "total_rows": 149,
+    "total_rows": 152,
     "pctl_window_days": 60,
     "lookback_days": 180,
     "terms": [
@@ -13,13 +13,13 @@
     ]
   },
   "kpis": {
-    "updated_at": "2026-12-22T18:10:21+00:00",
-    "checked_at": "2026-12-22T18:10:21+00:00",
+    "updated_at": "2026-12-22T19:10:22+00:00",
+    "checked_at": "2026-12-22T19:10:22+00:00",
     "quality": "ok",
     "as_of": {
-      "1D": "2026-12-22T18:10:21+00:00",
-      "7D": "2026-12-22T18:10:21+00:00",
-      "30D": "2026-12-22T18:10:21+00:00"
+      "1D": "2026-12-22T19:10:22+00:00",
+      "7D": "2026-12-22T19:10:22+00:00",
+      "30D": "2026-12-22T19:10:22+00:00"
     },
     "observed_terms": {},
     "source": "BYMA",
@@ -28,19 +28,19 @@
       "7D",
       "30D"
     ],
-    "last_1d": 22.7978,
-    "last_7d": 23.2556,
-    "spread_7d_1d": 0.46,
-    "band_1d": "ACEPTABLE",
-    "n_1d_60d": 53,
-    "last_30d": 24.8081
+    "last_1d": 22.7257,
+    "last_7d": 23.3516,
+    "spread_7d_1d": 0.63,
+    "band_1d": "BAJA",
+    "n_1d_60d": 54,
+    "last_30d": 24.8197
   },
   "pctls": {
     "1D": {
-      "p40": 22.761,
-      "p60": 22.923,
-      "p75": 23.6614,
-      "n": 53
+      "p40": 22.7606,
+      "p60": 22.8868,
+      "p75": 23.6546,
+      "n": 54
     }
   },
   "data": {
@@ -257,6 +257,10 @@
         {
           "t": "2026-12-22T18:10:21+00:00",
           "v": 22.7978
+        },
+        {
+          "t": "2026-12-22T19:10:22+00:00",
+          "v": 22.7257
         }
       ],
       "7D": [
@@ -435,6 +439,10 @@
         {
           "t": "2026-12-22T18:10:21+00:00",
           "v": 23.2556
+        },
+        {
+          "t": "2026-12-22T19:10:22+00:00",
+          "v": 23.3516
         }
       ],
       "30D": [
@@ -645,6 +653,10 @@
         {
           "t": "2026-12-22T18:10:21+00:00",
           "v": 24.8081
+        },
+        {
+          "t": "2026-12-22T19:10:22+00:00",
+          "v": 24.8197
         }
       ],
       "spread_7d_1d": [
@@ -823,15 +835,19 @@
         {
           "t": "2026-12-22T18:10:21+00:00",
           "v": 0.46
+        },
+        {
+          "t": "2026-12-22T19:10:22+00:00",
+          "v": 0.63
         }
       ]
     },
     "last": {
-      "1D": 22.7978,
-      "7D": 23.2556,
-      "30D": 24.8081,
-      "spread_7d_1d": 0.46,
-      "updated_at": "2026-12-22T18:10:21+00:00",
+      "1D": 22.7257,
+      "7D": 23.3516,
+      "30D": 24.8197,
+      "spread_7d_1d": 0.63,
+      "updated_at": "2026-12-22T19:10:22+00:00",
       "source": "BYMA"
     }
   },
@@ -853,8 +869,8 @@
           "avg": 22.7,
           "min": 22.39,
           "max": 22.84,
-          "close": 22.8,
-          "n": 15
+          "close": 22.73,
+          "n": 16
         }
       ],
       "7D": [
@@ -870,11 +886,11 @@
         {
           "period": "2026-S52",
           "start": "2026-12-21",
-          "avg": 23.04,
+          "avg": 23.06,
           "min": 22.67,
-          "max": 23.26,
-          "close": 23.26,
-          "n": 15
+          "max": 23.35,
+          "close": 23.35,
+          "n": 16
         }
       ],
       "30D": [
@@ -893,8 +909,8 @@
           "avg": 24.77,
           "min": 24.44,
           "max": 25.01,
-          "close": 24.81,
-          "n": 15
+          "close": 24.82,
+          "n": 16
         }
       ]
     },
@@ -906,8 +922,8 @@
           "avg": 23.06,
           "min": 22.01,
           "max": 24.58,
-          "close": 22.8,
-          "n": 53
+          "close": 22.73,
+          "n": 54
         }
       ],
       "7D": [
@@ -917,19 +933,19 @@
           "avg": 23.6,
           "min": 22.67,
           "max": 25.09,
-          "close": 23.26,
-          "n": 44
+          "close": 23.35,
+          "n": 45
         }
       ],
       "30D": [
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 24.95,
+          "avg": 24.94,
           "min": 22.31,
           "max": 25.66,
-          "close": 24.81,
-          "n": 52
+          "close": 24.82,
+          "n": 53
         }
       ]
     }
@@ -948,21 +964,21 @@
     "rows": [
       {
         "term": "1D",
-        "tna": 22.7978,
-        "rend_30d": 1.89,
-        "vs_pf": 0.09,
-        "real": 0.39
+        "tna": 22.7257,
+        "rend_30d": 1.88,
+        "vs_pf": 0.08,
+        "real": 0.38
       },
       {
         "term": "7D",
-        "tna": 23.2556,
+        "tna": 23.3516,
         "rend_30d": 1.93,
         "vs_pf": 0.13,
-        "real": 0.42
+        "real": 0.43
       },
       {
         "term": "30D",
-        "tna": 24.8081,
+        "tna": 24.8197,
         "rend_30d": 2.04,
         "vs_pf": 0.24,
         "real": 0.53
@@ -988,65 +1004,71 @@
         "v": 22.7808,
         "from": "BAJA",
         "to": "ACEPTABLE"
+      },
+      {
+        "t": "2026-12-22T19:10:22+00:00",
+        "v": 22.7257,
+        "from": "ACEPTABLE",
+        "to": "BAJA"
       }
     ]
   },
   "adaptive": {
     "bands": {
       "1D": {
-        "mean": 23.01,
-        "low": 21.76,
-        "high": 24.27,
+        "mean": 22.88,
+        "low": 21.63,
+        "high": 24.12,
         "k": 2.0,
-        "n": 17
+        "n": 18
       },
       "7D": {
         "n": 13,
         "k": 2.0
       },
       "30D": {
-        "mean": 25.09,
-        "low": 24.51,
-        "high": 25.66,
+        "mean": 25.13,
+        "low": 24.63,
+        "high": 25.64,
         "k": 2.0,
-        "n": 17
+        "n": 18
       }
     },
     "window_days": 28,
-    "hour": 15
+    "hour": 16
   },
   "senales": {
     "vigente": true,
-    "as_of": "2026-12-22T18:10:21+00:00",
+    "as_of": "2026-12-22T19:10:22+00:00",
     "items": [
       {
         "color": "🟢",
         "etiqueta": "ALARGAR A 30D",
-        "texto": "30D rinde +1,80 pts de TNA neta más que renovar 1D 30 días. A cambio, la plata queda 30 días sin poder sacarla.",
+        "texto": "30D rinde +1,88 pts de TNA neta más que renovar 1D 30 días. A cambio, la plata queda 30 días sin poder sacarla. 7D también suma +0,58.",
+        "nivel": "verde"
+      },
+      {
+        "color": "🟢",
+        "etiqueta": "SPREAD ALTO",
+        "texto": "Spread +0,63: más alto que el 84 % de los últimos 60 días (mediana 60 días +0,38). Hoy 7D paga más premio que lo habitual.",
         "nivel": "verde"
       },
       {
         "color": "🟡",
-        "etiqueta": "SPREAD NORMAL",
-        "texto": "Spread +0,46: dentro de lo habitual (mediana 60 días +0,38). Ir a 7D paga el premio de siempre.",
-        "nivel": "amarillo"
-      },
-      {
-        "color": "🟡",
         "etiqueta": "1D ESTABLE",
-        "texto": "22,80 hoy contra 22,71 de promedio en las últimas 5 ruedas (+0,08 pts). Sin presión para cambiar de plazo.",
+        "texto": "22,73 hoy contra 22,71 de promedio en las últimas 5 ruedas (+0,01 pts). Sin presión para cambiar de plazo.",
         "nivel": "amarillo"
       },
       {
         "color": "🔴",
         "etiqueta": "RINDE MÁS: UALÁ",
-        "texto": "1D renovada rinde 1,75 % neto en 30 días; Ualá 1,82 % y Plazo fijo (promedio) 1,80 %. Hoy Ualá paga +0,07 pts más en el mes.",
+        "texto": "1D renovada rinde 1,75 % neto en 30 días; Ualá 1,82 % y Plazo fijo (promedio) 1,80 %. Hoy Ualá paga +0,08 pts más en el mes.",
         "nivel": "rojo"
       },
       {
         "color": "🔴",
         "etiqueta": "BADLAR PAGA MÁS",
-        "texto": "1D renovada rinde 1,75 % neto en 30 días; un plazo fijo de más de $1 millón a BADLAR 22,81 % TNA da 1,88 % (BCRA, dato 18/12). Con más de $1 millón, el plazo fijo paga +0,12 pts más en el mes, a cambio de dejar la plata 30 días.",
+        "texto": "1D renovada rinde 1,75 % neto en 30 días; un plazo fijo de más de $1 millón a BADLAR 22,81 % TNA da 1,88 % (BCRA, dato 18/12). Con más de $1 millón, el plazo fijo paga +0,13 pts más en el mes, a cambio de dejar la plata 30 días.",
         "nivel": "rojo"
       }
     ],
