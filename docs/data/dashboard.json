@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-22T15:02:06+00:00",
+  "generated_at": "2026-12-22T15:10:20+00:00",
   "quality": "ok",
   "meta": {
     "csv_path": "docs/data/history.csv",
-    "total_rows": 137,
+    "total_rows": 140,
     "pctl_window_days": 60,
     "lookback_days": 180,
     "terms": [
@@ -13,13 +13,13 @@
     ]
   },
   "kpis": {
-    "updated_at": "2026-12-22T15:02:04+00:00",
-    "checked_at": "2026-12-22T15:02:06+00:00",
+    "updated_at": "2026-12-22T15:10:20+00:00",
+    "checked_at": "2026-12-22T15:10:20+00:00",
     "quality": "ok",
     "as_of": {
-      "1D": "2026-12-22T15:02:04+00:00",
-      "7D": "2026-12-22T15:02:04+00:00",
-      "30D": "2026-12-22T15:02:04+00:00"
+      "1D": "2026-12-22T15:10:20+00:00",
+      "7D": "2026-12-22T15:10:20+00:00",
+      "30D": "2026-12-22T15:10:20+00:00"
     },
     "observed_terms": {},
     "source": "BYMA",
@@ -28,19 +28,19 @@
       "7D",
       "30D"
     ],
-    "last_1d": 22.7355,
-    "last_7d": 23.0466,
-    "spread_7d_1d": 0.31,
+    "last_1d": 22.7337,
+    "last_7d": 23.2326,
+    "spread_7d_1d": 0.5,
     "band_1d": "BAJA",
-    "n_1d_60d": 49,
-    "last_30d": 24.5566
+    "n_1d_60d": 50,
+    "last_30d": 24.6232
   },
   "pctls": {
     "1D": {
-      "p40": 22.7624,
-      "p60": 23.0652,
-      "p75": 23.6836,
-      "n": 49
+      "p40": 22.7609,
+      "p60": 23.0441,
+      "p75": 23.678,
+      "n": 50
     }
   },
   "data": {
@@ -241,6 +241,10 @@
         {
           "t": "2026-12-22T15:02:04+00:00",
           "v": 22.7355
+        },
+        {
+          "t": "2026-12-22T15:10:20+00:00",
+          "v": 22.7337
         }
       ],
       "7D": [
@@ -403,6 +407,10 @@
         {
           "t": "2026-12-22T15:02:04+00:00",
           "v": 23.0466
+        },
+        {
+          "t": "2026-12-22T15:10:20+00:00",
+          "v": 23.2326
         }
       ],
       "30D": [
@@ -597,6 +605,10 @@
         {
           "t": "2026-12-22T15:02:04+00:00",
           "v": 24.5566
+        },
+        {
+          "t": "2026-12-22T15:10:20+00:00",
+          "v": 24.6232
         }
       ],
       "spread_7d_1d": [
@@ -759,15 +771,19 @@
         {
           "t": "2026-12-22T15:02:04+00:00",
           "v": 0.31
+        },
+        {
+          "t": "2026-12-22T15:10:20+00:00",
+          "v": 0.5
         }
       ]
     },
     "last": {
-      "1D": 22.7355,
-      "7D": 23.0466,
-      "30D": 24.5566,
-      "spread_7d_1d": 0.31,
-      "updated_at": "2026-12-22T15:02:04+00:00",
+      "1D": 22.7337,
+      "7D": 23.2326,
+      "30D": 24.6232,
+      "spread_7d_1d": 0.5,
+      "updated_at": "2026-12-22T15:10:20+00:00",
       "source": "BYMA"
     }
   },
@@ -786,11 +802,11 @@
         {
           "period": "2026-S52",
           "start": "2026-12-21",
-          "avg": 22.67,
+          "avg": 22.68,
           "min": 22.39,
           "max": 22.84,
-          "close": 22.74,
-          "n": 11
+          "close": 22.73,
+          "n": 12
         }
       ],
       "7D": [
@@ -806,11 +822,11 @@
         {
           "period": "2026-S52",
           "start": "2026-12-21",
-          "avg": 22.98,
+          "avg": 23.0,
           "min": 22.67,
           "max": 23.24,
-          "close": 23.05,
-          "n": 11
+          "close": 23.23,
+          "n": 12
         }
       ],
       "30D": [
@@ -826,11 +842,11 @@
         {
           "period": "2026-S52",
           "start": "2026-12-21",
-          "avg": 24.77,
+          "avg": 24.76,
           "min": 24.44,
           "max": 25.01,
-          "close": 24.56,
-          "n": 11
+          "close": 24.62,
+          "n": 12
         }
       ]
     },
@@ -839,22 +855,22 @@
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 23.09,
+          "avg": 23.08,
           "min": 22.01,
           "max": 24.58,
-          "close": 22.74,
-          "n": 49
+          "close": 22.73,
+          "n": 50
         }
       ],
       "7D": [
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 23.64,
+          "avg": 23.63,
           "min": 22.67,
           "max": 25.09,
-          "close": 23.05,
-          "n": 40
+          "close": 23.23,
+          "n": 41
         }
       ],
       "30D": [
@@ -864,8 +880,8 @@
           "avg": 24.96,
           "min": 22.31,
           "max": 25.66,
-          "close": 24.56,
-          "n": 48
+          "close": 24.62,
+          "n": 49
         }
       ]
     }
@@ -884,24 +900,24 @@
     "rows": [
       {
         "term": "1D",
-        "tna": 22.7355,
+        "tna": 22.7337,
         "rend_30d": 1.89,
         "vs_pf": 0.09,
         "real": 0.38
       },
       {
         "term": "7D",
-        "tna": 23.0466,
-        "rend_30d": 1.91,
-        "vs_pf": 0.11,
-        "real": 0.4
+        "tna": 23.2326,
+        "rend_30d": 1.92,
+        "vs_pf": 0.12,
+        "real": 0.42
       },
       {
         "term": "30D",
-        "tna": 24.5566,
+        "tna": 24.6232,
         "rend_30d": 2.02,
         "vs_pf": 0.22,
-        "real": 0.51
+        "real": 0.52
       }
     ]
   },
@@ -950,24 +966,24 @@
   },
   "senales": {
     "vigente": true,
-    "as_of": "2026-12-22T15:02:04+00:00",
+    "as_of": "2026-12-22T15:10:20+00:00",
     "items": [
       {
         "color": "🟢",
         "etiqueta": "ALARGAR A 30D",
-        "texto": "30D rinde +1,61 pts de TNA neta más que renovar 1D 30 días. A cambio, la plata queda 30 días sin poder sacarla.",
+        "texto": "30D rinde +1,68 pts de TNA neta más que renovar 1D 30 días. A cambio, la plata queda 30 días sin poder sacarla.",
         "nivel": "verde"
       },
       {
         "color": "🟡",
         "etiqueta": "SPREAD NORMAL",
-        "texto": "Spread +0,31: dentro de lo habitual (mediana 60 días +0,36). Ir a 7D paga el premio de siempre.",
+        "texto": "Spread +0,50: dentro de lo habitual (mediana 60 días +0,36). Ir a 7D paga el premio de siempre.",
         "nivel": "amarillo"
       },
       {
         "color": "🟡",
         "etiqueta": "1D ESTABLE",
-        "texto": "22,74 hoy contra 22,71 de promedio en las últimas 5 ruedas (+0,02 pts). Sin presión para cambiar de plazo.",
+        "texto": "22,73 hoy contra 22,71 de promedio en las últimas 5 ruedas (+0,02 pts). Sin presión para cambiar de plazo.",
         "nivel": "amarillo"
       },
       {
