@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 import requests
 
 from comun import now_utc, fmt_pct, to_ar
+import senales
 
 log = logging.getLogger("caucion")
 
@@ -26,7 +27,7 @@ HELP_TEXT = (
     "/calcular 1.000.000 – cuánto ganás neto con ese monto (o con el de /monto)\n"
     "/monto 1.000.000 – guardar tu monto para /calcular y /comparar\n"
     "/comision bullmarket o /comision 1,5 – tu perfil de costos (/comision lista)\n"
-    "/comparar – ¿conviene caucionar? vs plazo fijo, billeteras y fondos\n"
+    "/comparar – ¿conviene caucionar? vs plazo fijo, billeteras y fondos\n"    "/senales – qué conviene hoy, con semáforo: plazo, spread, tendencia y alternativas\n"
     "/dolar – oficial, MEP, CCL y blue (/dolar salto 2 cambia el aviso)\n"
     "/resumen – cómo viene el día contra ayer\n"
     "/horarios – a qué hora suele estar más alta la tasa (y si ya aprendí)\n"
@@ -130,7 +131,7 @@ def format_tasa(rates, band_1d=None, hora=None, as_of=None, current_iso=None, ob
     for t, v in rates.items():
         when = (as_of or {}).get(t)
         is_current = when is not None and current is not None and when == current
-        extra = f"  [{band_1d}]" if t == "1D" and band_1d and v is not None and (is_current or as_of is None) else ""
+        extra = f"  {senales.band_tag(band_1d)}" if t == "1D" and band_1d and v is not None and (is_current or as_of is None) else ""
         real = (observed_terms or {}).get(t)
         try:
             real_days = int(str(t).upper().rstrip("D"))
