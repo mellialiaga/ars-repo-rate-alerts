@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-22T14:10:23+00:00",
+  "fetched_at": "2026-12-22T15:02:04+00:00",
   "fuente": "ArgentinaDatos",
   "plazo_fijo": {
     "tna_promedio": 21.02,
@@ -294,5 +294,39 @@
       "tope": true
     }
   ],
-  "version": 2
+  "bcra": {
+    "fuente": "BCRA",
+    "fetched_at": "2026-12-22T15:02:05+00:00",
+    "variables": {
+      "badlar": {
+        "valor": 22.8125,
+        "fecha": "2026-12-18",
+        "anterior": 23.9375,
+        "fecha_anterior": "2026-12-17",
+        "id": 7
+      },
+      "plazo_fijo_30d": {
+        "valor": 21.9,
+        "fecha": "2026-12-18",
+        "anterior": 22.71,
+        "fecha_anterior": "2026-12-17",
+        "id": 12
+      },
+      "tamar": {
+        "valor": 24.5,
+        "fecha": "2026-12-18",
+        "anterior": 25.375,
+        "fecha_anterior": "2026-12-17",
+        "id": 44
+      },
+      "mayorista": {
+        "valor": 1627.8935,
+        "fecha": "2026-12-21",
+        "anterior": 1622.943,
+        "fecha_anterior": "2026-12-18",
+        "id": 5
+      }
+    }
+  },
+  "version": 3
 }
