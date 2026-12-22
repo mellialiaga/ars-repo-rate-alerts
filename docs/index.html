@@ -409,6 +409,7 @@
           </fieldset>
           <div id="cmpStatus"></div>
           <div id="cmpBox" aria-live="polite">Sin datos de comparación.</div>
+          <div id="bcraBox" class="hint" style="margin-top:10px; font-size:12px; line-height:1.5" hidden></div>
           <button id="cmpDownload" class="btn" type="button" disabled style="margin-top:12px;">Descargar CSV</button>
         </article>
       </div>
@@ -563,6 +564,12 @@
       const sig = (x) => x == null ? "—" : (x >= 0 ? "+" : "") + x.toFixed(2);
       const pf = Number.isFinite(cmp.plazo_fijo_tna) ? cmp.plazo_fijo_tna * 30 / 365 : null;
       const infl = Number.isFinite(cmp.inflacion_mensual) && cmp.inflacion_mensual > -100 ? cmp.inflacion_mensual : null;
+      const dayRef = (d) => /^\d{4}-\d{2}-\d{2}/.test(d || "") ? d.slice(8, 10) + "/" + d.slice(5, 7) : "";
+      const pfOfficial = cmp.plazo_fijo_fuente === "BCRA";
+      const pfRef = pfOfficial && dayRef(cmp.plazo_fijo_fecha) ? " (BCRA, dato " + dayRef(cmp.plazo_fijo_fecha) + ")" : "";
+      const badlar = Number.isFinite(cmp.badlar_tna) ? cmp.badlar_tna : null;
+      const badlarTxt = badlar == null ? "" : " · BADLAR (plazo fijo de más de $1 millón): " + fmtPct(badlar)
+        + " TNA, " + fmtPct(badlar * 30 / 365) + " en 30 días";
       const inflRef = /^\d{4}-\d{2}/.test(cmp.inflacion_fecha || "")
         ? " (dato " + cmp.inflacion_fecha.slice(5, 7) + "/" + cmp.inflacion_fecha.slice(0, 4) + ")" : "";
       const comparisonRows = cmp.rows.flatMap(r => {
@@ -594,9 +601,9 @@
           ${rows}
         </table></div>
         <div class="hint" style="margin-top:10px; font-size:12px; line-height:1.5">
-          Plazo fijo promedio 30d: ${fmtPct(pf)} · Inflación estimada: ${fmtPct(infl)}${inflRef}.<br>
+          Plazo fijo promedio: ${fmtPct(cmp.plazo_fijo_tna)} TNA, ${fmtPct(pf)} en 30 días${pfRef}${badlarTxt} · Inflación estimada: ${fmtPct(infl)}${inflRef}.<br>
           ${feeNote} Proyección a tasa constante, con costos en cada renovación y último tramo prorrateado.
-          Solo plazos exactos con lectura de la rueda y menos de 25 min. No incluye impuestos sobre la ganancia. Referencias de plazo fijo e inflación: ArgentinaDatos.
+          Solo plazos exactos con lectura de la rueda y menos de 25 min. No incluye impuestos sobre la ganancia. ${pfOfficial ? "Plazo fijo y BADLAR: BCRA (Principales variables). Inflación: ArgentinaDatos." : "Referencias de plazo fijo e inflación: ArgentinaDatos."}
         </div>`;
       download.disabled = false;
       return comparisonRows;
@@ -626,6 +633,25 @@
     const AR_MS = 3 * 60 * 60 * 1000; // Argentina: UTC−03 todo el año
     const arDay = (t) => new Date(t - AR_MS).toISOString().slice(0, 10);
     const dm = (day) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+
+    // Datos oficiales del BCRA (API de Principales variables). Textos fijos;
+    // los valores son números y las fechas pasan por esc().
+    function renderBcra(bcra) {
+      const box = document.getElementById("bcraBox");
+      const v = bcra?.variables || {};
+      const ok = (k) => v[k] && Number.isFinite(Number(v[k].valor)) && /^\d{4}-\d{2}-\d{2}$/.test(v[k].fecha || "");
+      const parts = [];
+      const rate = (k, label) => { if (ok(k)) parts.push(`${label} <b>${esc(fmtPct(Number(v[k].valor)))}</b> TNA (${esc(dm(v[k].fecha))})`); };
+      rate("plazo_fijo_30d", "Plazo fijo 30 días");
+      rate("badlar", "BADLAR");
+      rate("tamar", "TAMAR");
+      if (ok("mayorista")) {
+        const m = Number(v.mayorista.valor).toLocaleString("es-AR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        parts.push(`Dólar mayorista <b>$${esc(m)}</b> (${esc(dm(v.mayorista.fecha))})`);
+      }
+      box.hidden = !parts.length;
+      box.innerHTML = parts.length ? `<b>Datos oficiales del BCRA</b><br>${parts.join(" · ")}` : "";
+    }
     const arTime = new Intl.DateTimeFormat("es-AR", {hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Argentina/Buenos_Aires"});
     const arDateTime = new Intl.DateTimeFormat("es-AR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Argentina/Buenos_Aires"});
     const TERM_NAMES = {"1D": "1D", "7D": "7D", "30D": "30D", spread: "Spread"};
@@ -1086,6 +1112,7 @@
       }
 
       renderSignals(payload.senales, Date.now());
+      renderBcra(payload.bcra);
 
       // Tarjetas por plazo: valor, cambio contra el cierre anterior y minigráfico.
       const adaptive = payload.adaptive?.bands || {};
@@ -1128,7 +1155,7 @@
       document.getElementById("spreadHint").textContent = num(med) ? `Mediana de 60 días: ${fmtS(med)} pts` : "";
 
       document.getElementById("footerLeft").textContent =
-        `Fuente: BYMA (tasas), ArgentinaDatos (plazo fijo, inflación y billeteras) · Generado ${argentinaDate.format(Date.parse(payload.generated_at) || Date.now())} h`;
+        `Fuente: BYMA (tasas), BCRA (plazo fijo, BADLAR, TAMAR y mayorista), ArgentinaDatos (inflación y billeteras) · Generado ${argentinaDate.format(Date.parse(payload.generated_at) || Date.now())} h`;
       document.getElementById("footerRight").innerHTML =
         `<a href="${DATA_URL}" target="_blank" rel="noreferrer">Datos en JSON</a> · <a href="https://github.com/mellialiaga/ars-repo-rate-alerts" target="_blank" rel="noreferrer">Código en GitHub</a>`;
 

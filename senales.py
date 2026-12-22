@@ -18,6 +18,8 @@ Señales:
 4) Alternativas: caución 1D renovada contra la mejor billetera y el plazo fijo
    promedio, en 30 días. Los fondos money market quedan para /comparar: su TNA
    sale de un solo día de variación y salta mucho para una señal.
+5) BADLAR (dato oficial del BCRA): caución 1D renovada contra un plazo fijo
+   de más de $1 millón a tasa BADLAR, en 30 días.
 
 Sólo se usan tasas vigentes del plazo exacto (vigencia.decision_rates). Son
 señales orientativas con datos pasados: no son recomendación de inversión.
@@ -38,6 +40,7 @@ SENAL_TEND_MIN_RUEDAS = int(os.getenv("SENAL_TEND_MIN_RUEDAS", "3"))
 SENAL_TEND_PTS = float(os.getenv("SENAL_TEND_PTS", "0.3"))
 # Diferencia en 30 días (pts del rinde mensual) por debajo de la cual es empate.
 SENAL_ALT_EMPATE = float(os.getenv("SENAL_ALT_EMPATE", "0.03"))
+SENAL_BADLAR_EMPATE = float(os.getenv("SENAL_BADLAR_EMPATE", "0.03"))
 
 VERDE, AMARILLO, ROJO = "🟢", "🟡", "🔴"
 
@@ -213,6 +216,35 @@ def senal_alternativas(rates, bench, cfg=None, empate=None):
                   f"{detalle}. Diferencia de {_n(dif, True)} pts: casi lo mismo, elegí por comodidad.")
 
 
+# ── 5) Contra BADLAR (BCRA) ──────────────────────
+
+def senal_badlar(rates, bench, cfg=None, empate=None, hoy=None):
+    """Caución 1D renovada (neta) contra un plazo fijo de +$1 millón a tasa BADLAR."""
+    import bcra
+    import calculadora
+    empate = SENAL_BADLAR_EMPATE if empate is None else empate
+    tna_1d = (rates or {}).get("1D")
+    if tna_1d is None or not bcra.BCRA_ENABLED:
+        return None
+    b = bcra.dato(bench, "badlar", hoy)
+    if not b:
+        return None
+    cau = calculadora.neto_renovando(1_000_000, tna_1d, 1, 30, cfg) / 1_000_000 * 100
+    pf = b["valor"] * 30 / 365
+    dif = cau - pf
+    detalle = (f"1D renovada rinde {_n(cau)} % neto en 30 días; un plazo fijo de más de $1 millón "
+               f"a BADLAR {_n(b['valor'])} % TNA da {_n(pf)} % (BCRA, dato {bcra.fecha_corta(b['fecha'])})")
+    if dif > empate:
+        return _senal(VERDE, "1D LE GANA A BADLAR",
+                      f"{detalle}. Caucionar paga {_n(dif, True)} pts más en el mes y la plata queda libre cada día.")
+    if dif < -empate:
+        return _senal(ROJO, "BADLAR PAGA MÁS",
+                      f"{detalle}. Con más de $1 millón, el plazo fijo paga {_n(-dif, True)} pts más en el mes, "
+                      "a cambio de dejar la plata 30 días.")
+    return _senal(AMARILLO, "1D IGUAL A BADLAR",
+                  f"{detalle}. Diferencia de {_n(dif, True)} pts: la caución empata y te deja la plata libre.")
+
+
 # ── Armado ───────────────────────────────────────
 
 def calcular(rates, rows, now, bench=None, cfg=None):
@@ -225,6 +257,7 @@ def calcular(rates, rows, now, bench=None, cfg=None):
         senal_spread(rates, rows, now),
         senal_tendencia(rates, rows, today_iso),
         senal_alternativas(rates, bench, cfg),
+        senal_badlar(rates, bench, cfg, hoy=to_ar(now).date()),
     ]
     return [s for s in out if s]
 

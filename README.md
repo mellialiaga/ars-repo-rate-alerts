@@ -88,6 +88,7 @@ flowchart LR
     end
     BYMA["BYMA Data<br/>free endpoint"] -->|"POST, 3 retries"| RUN
     AD["ArgentinaDatos API<br/>time deposits, CPI"] -->|"once a day, cached"| RUN
+    BCRA["BCRA API<br/>Principales variables"] -->|"once a day, cached"| RUN
     TG["Telegram Bot API"] <-->|"sendMessage<br/>getUpdates (polling)"| RUN
     USER(("Investor")) <--> TG
     USER --> PAGES
@@ -124,7 +125,8 @@ The pipeline is a set of small, mostly pure modules orchestrated by `caucion_ale
 | `adaptativo.py` | Seasonal z-score baseline per term and hour, feedback-driven sensitivity |
 | `umbrales.py` | Fixed thresholds with hysteresis and per-chat overrides |
 | `resumen.py` | Daily close summary (once per business day) |
-| `comparacion.py` | 30-day yield vs. bank time deposits and CPI (ArgentinaDatos) |
+| `comparacion.py` | 30-day yield vs. bank time deposits and CPI (ArgentinaDatos, BCRA) |
+| `bcra.py` | Official BCRA series: BADLAR, TAMAR, 30-day deposit rate, wholesale USD (Com. A 3500) |
 | `comandos.py` | Telegram command parsing and `getUpdates` handling |
 | `agregados.py` | Weekly and monthly aggregates for the dashboard |
 | `estado.py` | Authenticated encryption of the bot state |
@@ -268,6 +270,7 @@ Changes made with `/umbral` are stored in the encrypted state and take precedenc
 | `LOOKBACK_DAYS` | `180` | History shown on the dashboard |
 | `COMMANDS_ENABLED` | `1` | Read and answer Telegram commands |
 | `BENCHMARKS_ENABLED` | `1` | Compare against time deposits and inflation |
+| `BCRA_ENABLED` / `BCRA_MAX_DIAS` | `1` / `10` | Use the BCRA's official series; ignore a BCRA figure older than this many calendar days |
 | `PLAZO_FIJO_TNA` / `INFLACION_MENSUAL_EST` | *(empty)* | Manual overrides, e.g. with the BCRA REM inflation forecast |
 | `BILLETERAS_FCI` | `Mercado Pago=Mercado Fondo - Clase A;Personal Pay=Delta Pesos - Clase X;Ualá=Ualintec Ahorro Pesos - Clase A` | Wallets that invest in a money market fund, as `Wallet=Fund class` |
 | `CUENTAS_REMUNERADAS` | *(empty)* | Fixed-rate accounts with no free data source, as `Name=TNA:cap`, e.g. `Naranja X=20:1000000;Ualá Plus=24:1000000` |
@@ -278,6 +281,8 @@ Changes made with `/umbral` are stored in the encrypted state and take precedenc
 | `DRY_RUN` | *(empty)* | `1` logs messages instead of sending them |
 
 Benchmarks come from [ArgentinaDatos](https://argentinadatos.com): the average 30-day retail time-deposit rate published by banks, the latest monthly CPI from INDEC, the daily unit value of every money market fund (the rate is the last day's change, annualized) and brokers' caución fees. They are fetched once a day and cached in `docs/data/benchmarks.json`; if a source fails, the last good value is used. Caución figures in `/calcular` and `/comparar` are net of fees; the others are as published.
+
+Official figures come from the BCRA's public Principales Variables API ([`api.bcra.gob.ar/estadisticas/v4.0/monetarias`](https://api.bcra.gob.ar/estadisticas/v4.0/monetarias)) (`/estadisticas/v4.0/monetarias/{id}`, no key): BADLAR at private banks (id 7, time deposits over ARS 1 million), the system-wide 30-day time-deposit rate (id 12), TAMAR (id 44) and the wholesale USD reference rate, Com. A 3500 (id 5). When the BCRA figure is at most `BCRA_MAX_DIAS` days old, it replaces the ArgentinaDatos average as "Plazo fijo (promedio)"; BADLAR is added as another option in `/comparar` (only for amounts of ARS 1 million or more) and as a traffic-light signal; the wholesale rate is shown in `/dolar`; all four appear on the dashboard. If the BCRA does not answer, everything falls back to ArgentinaDatos as before. `BCRA_ENABLED=0` turns it off.
 
 </details>
 
@@ -322,7 +327,7 @@ Jumps are only checked when the bot runs, so on the cron schedule.
 python -m unittest discover -s tests -v
 ```
 
-Nothing in the test suite or the simulation calls BYMA, ArgentinaDatos, DolarApi or Telegram.
+Nothing in the test suite or the simulation calls BYMA, ArgentinaDatos, the BCRA, DolarApi or Telegram.
 
 ## Repository layout
 

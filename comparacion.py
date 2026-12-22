@@ -18,6 +18,12 @@ Fuente por defecto: ArgentinaDatos (API pública y gratuita, sin clave).
   fuente gratuita: se cargan a mano en CUENTAS_REMUNERADAS.
 - Comisiones de brokers para caución: /v1/finanzas/brokers/comisiones.
 
+Datos oficiales del BCRA (bcra.py, API de Principales Variables): la tasa
+promedio de plazo fijo a 30 días del sistema reemplaza al promedio de
+ArgentinaDatos cuando hay un dato reciente, y BADLAR (plazo fijo de más de
+$1 millón) se suma como otra opción. Si el BCRA no responde, todo sigue con
+ArgentinaDatos como antes.
+
 Plazo fijo e inflación se pueden fijar a mano con PLAZO_FIJO_TNA e
 INFLACION_MENSUAL_EST (por ejemplo, con el dato del REM del BCRA).
 Los datos se bajan una vez por día y se guardan en docs/data/benchmarks.json.
@@ -29,6 +35,7 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
+import bcra
 from comun import now_utc, fmt_pct, fmt_pts, label_days, load_json, now_utc_iso, write_json
 
 log = logging.getLogger("caucion")
@@ -51,7 +58,7 @@ BROKERS_URL = os.getenv(
 BENCH_MAX_AGE_HOURS = float(os.getenv("BENCH_MAX_AGE_HOURS", "20"))
 # Versión del formato del caché: un caché viejo sin fondos ni billeteras se
 # vuelve a bajar aunque no haya vencido.
-BENCH_VERSION = 2
+BENCH_VERSION = 3  # 3: suma los datos del BCRA
 
 # Fondos que se comparan: en pesos, con al menos este patrimonio (evita fondos
 # chicos con rindes raros) y con datos de los últimos FCI_MAX_DIAS días.
@@ -264,15 +271,30 @@ def fetch_benchmarks(get=None):
             bench["brokers_caucion"] = brokers
     except Exception as e:
         log.warning("No se pudieron leer las comisiones de brokers: %s", e)
+    if bcra.BCRA_ENABLED:
+        try:
+            bench["bcra"] = bcra.fetch(get)
+        except Exception as e:
+            log.warning("No se pudieron leer los datos del BCRA: %s", e)
     bench["version"] = BENCH_VERSION
     return bench
 
 
 def apply_overrides(bench):
     bench = dict(bench or {})
+    # Plazo fijo promedio: el dato oficial del BCRA si es reciente; el promedio
+    # de las pizarras de ArgentinaDatos queda como respaldo.
+    pf_bcra = bcra.dato(bench, "plazo_fijo_30d") if bcra.BCRA_ENABLED else None
+    if pf_bcra:
+        ad = bench.get("plazo_fijo") or {}
+        bench["plazo_fijo"] = dict(ad, tna_promedio=round(pf_bcra["valor"], 2), fuente="BCRA",
+                                   fecha=pf_bcra["fecha"], tna_promedio_pizarras=ad.get("tna_promedio"))
+    elif bench.get("plazo_fijo"):
+        bench["plazo_fijo"] = dict(bench["plazo_fijo"], fuente=bench["plazo_fijo"].get("fuente", "ArgentinaDatos"))
     pf = _env_float("PLAZO_FIJO_TNA")
     if pf is not None:
-        bench["plazo_fijo"] = {"tna_promedio": pf, "tna_max": pf, "entidad_max": "manual", "n_bancos": 0}
+        bench["plazo_fijo"] = {"tna_promedio": pf, "tna_max": pf, "entidad_max": "manual", "n_bancos": 0,
+                               "fuente": "a mano"}
     inf = _env_float("INFLACION_MENSUAL_EST")
     if inf is not None:
         bench["inflacion"] = {"mensual": inf, "fecha": "manual"}
@@ -296,6 +318,9 @@ def get_benchmarks(cache_path, get=None, now=None):
         for k in ("plazo_fijo", "inflacion", "fci", "brokers_caucion"):
             if not new.get(k) and cached.get(k):
                 new[k] = cached[k]
+        bc = bcra.merge(new.get("bcra"), cached.get("bcra"))
+        if bc:
+            new["bcra"] = bc
         cached = new
         write_json(cache_path, cached)
 
@@ -332,8 +357,13 @@ def compare(rates, bench):
             if infl is not None:
                 row["real"] = round(((1 + r30 / 100) / (1 + infl / 100) - 1) * 100, 2)
         out.append(row)
+    badlar = bcra.dato(bench, "badlar") if bcra.BCRA_ENABLED else None
     return {
         "plazo_fijo_tna": pf.get("tna_promedio"),
+        "plazo_fijo_fuente": pf.get("fuente"),
+        "plazo_fijo_fecha": pf.get("fecha"),
+        "badlar_tna": badlar["valor"] if badlar else None,
+        "badlar_fecha": badlar["fecha"] if badlar else None,
         "plazo_fijo_30d": round(pf_30, 2) if pf_30 is not None else None,
         "plazo_fijo_max": pf.get("tna_max"),
         "plazo_fijo_max_entidad": pf.get("entidad_max"),
@@ -349,9 +379,15 @@ def format_comparison(cmp, short=False):
     pf, infl = cmp.get("plazo_fijo_tna"), cmp.get("inflacion_mensual")
     lines = ["<b>Caución vs plazo fijo e inflación</b> (en 30 días)"]
     if pf is not None:
-        lines.append(f"Plazo fijo 30d: {fmt_pct(pf)} TNA promedio → {fmt_pct(cmp['plazo_fijo_30d'])} en el mes")
+        fuente = ""
+        if cmp.get("plazo_fijo_fuente") == "BCRA":
+            fuente = f" (BCRA, dato {bcra.fecha_corta(cmp.get('plazo_fijo_fecha'))})"
+        lines.append(f"Plazo fijo 30d: {fmt_pct(pf)} TNA promedio{fuente} → {fmt_pct(cmp['plazo_fijo_30d'])} en el mes")
     else:
         lines.append("Plazo fijo: sin dato")
+    if cmp.get("badlar_tna") is not None:
+        lines.append(f"BADLAR (plazo fijo +$1 millón): {fmt_pct(cmp['badlar_tna'])} TNA "
+                     f"(BCRA, dato {bcra.fecha_corta(cmp.get('badlar_fecha'))})")
     if infl is not None:
         fecha = cmp.get("inflacion_fecha") or ""
         ref = f" (dato {fecha[5:7]}/{fecha[:4]})" if len(fecha) >= 7 and fecha != "manual" else ""
@@ -381,11 +417,12 @@ def _rend_compuesto_30d(tna):
     return ((1 + tna / 100 / 365) ** 30 - 1) * 100
 
 
-def opciones_30d(rates, bench, cfg=None):
+def opciones_30d(rates, bench, cfg=None, monto=None):
     """
     Lista de opciones con su rendimiento en 30 días (%), ordenada de mayor a
     menor. La caución va neta de comisiones y derechos; el resto, como lo
-    publica cada entidad.
+    publica cada entidad. Con `monto`, se sacan las opciones que piden un
+    mínimo mayor (BADLAR es para plazos fijos de más de $1 millón).
     """
     import calculadora
     cfg = cfg or calculadora.config_costos()
@@ -403,6 +440,11 @@ def opciones_30d(rates, bench, cfg=None):
     if pf.get("tna_promedio"):
         out.append({"nombre": "Plazo fijo (promedio)", "tipo": "plazo_fijo", "tna": pf["tna_promedio"],
                     "rend_30d": pf["tna_promedio"] * 30 / 365, "tope": None})
+    badlar = bcra.dato(bench, "badlar") if bcra.BCRA_ENABLED else None
+    if badlar:
+        out.append({"nombre": "Plazo fijo +$1 millón (BADLAR)", "tipo": "plazo_fijo", "tna": badlar["valor"],
+                    "rend_30d": badlar["valor"] * 30 / 365, "tope": None, "minimo": 1_000_000,
+                    "fuente": "BCRA"})
     if pf.get("tna_max") and pf.get("entidad_max") not in (None, "manual"):
         out.append({"nombre": f"Plazo fijo {str(pf['entidad_max']).title()}", "tipo": "plazo_fijo",
                     "tna": pf["tna_max"], "rend_30d": pf["tna_max"] * 30 / 365, "tope": None})
@@ -417,6 +459,8 @@ def opciones_30d(rates, bench, cfg=None):
     for f in fondos[:FCI_TOP]:
         out.append({"nombre": f["fondo"], "tipo": "fondo", "tna": f["tna"],
                     "rend_30d": _rend_compuesto_30d(f["tna"]), "tope": None})
+    if monto:
+        out = [o for o in out if not o.get("minimo") or monto >= o["minimo"]]
     out.sort(key=lambda o: o["rend_30d"], reverse=True)
     return out
 
@@ -450,7 +494,7 @@ def format_conviene(rates, bench, cfg=None, monto=None, when=None):
     """Texto de /comparar: todas las opciones en 30 días y si conviene caucionar."""
     import calculadora
     cfg = cfg or calculadora.config_costos()
-    ops = opciones_30d(rates, bench, cfg)
+    ops = opciones_30d(rates, bench, cfg, monto)
     if not ops:
         return "Sin datos para comparar."
     titulo = "<b>¿Conviene caucionar?</b> · rinde en 30 días"
@@ -493,6 +537,11 @@ def format_conviene(rates, bench, cfg=None, monto=None, when=None):
     if fci.get("fecha"):
         f = fci["fecha"]
         notas.append(f"Fondos y billeteras: rinde del último día publicado ({f[8:10]}/{f[5:7]}), anualizado.")
+    ref = bcra.linea_referencias(bench) if bcra.BCRA_ENABLED else ""
+    if ref:
+        notas.append(f"Datos oficiales del {ref}.")
+    if any(o.get("minimo") for o in ops):
+        notas.append("BADLAR es la tasa de los plazos fijos de más de $1 millón en bancos privados.")
     if any(o.get("tope") for o in ops):
         notas.append("Las cuentas con tope pagan esa tasa solo hasta ese monto.")
     lines += ["", "<i>" + " ".join(notas) + "</i>"]

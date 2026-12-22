@@ -30,6 +30,7 @@ import requests
 
 import adaptativo
 import agregados
+import bcra
 import calculadora
 import comandos
 import comparacion
@@ -1025,6 +1026,8 @@ def main():
     except Exception as e:  # el tablero se publica igual sin señales
         log.warning("Señales del tablero no calculadas: %s", e)
         payload["senales"] = None
+    # Datos oficiales del BCRA (BADLAR, TAMAR, plazo fijo 30d, mayorista).
+    payload["bcra"] = bcra.para_tablero(bench) if bench else None
     public_dashboard(payload, above, below, state.get("feedback_stats", {}))
     write_json(DASHBOARD_JSON, payload)
     log.info("Dashboard escrito -> %s", DASHBOARD_JSON)
@@ -1131,7 +1134,7 @@ def process_commands(state, users, obs, band_1d, rows, cmp, now_iso=None, observ
         pedidos = plazos or TERMS
         if not any(t in exactas for t in pedidos):
             return with_dashboard(vigencia.NO_CURRENT)
-        ops = comparacion.opciones_30d({}, bench) if bench else []
+        ops = comparacion.opciones_30d({}, bench, monto=monto) if bench else []
         comparables = []
         for tipo in ("plazo_fijo", "billetera", "fondo"):
             o = next((x for x in ops if x["tipo"] == tipo), None)
@@ -1206,7 +1209,7 @@ def process_commands(state, users, obs, band_1d, rows, cmp, now_iso=None, observ
         changed, err = dolar.apply_salto(args, state)
         if err:
             return err
-        texto = dolar.format_dolar(quotes or {}, state, dolar.umbral_actual(state))
+        texto = dolar.format_dolar(quotes or {}, state, dolar.umbral_actual(state), bench=bench)
         return ("Listo, umbral de salto actualizado.\n\n" + texto) if changed else texto
 
     handlers = {
