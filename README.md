@@ -154,6 +154,7 @@ Three policies run side by side on each term. A term with a fixed threshold opts
 | `/monto` · `/monto 50.000.000` · `/monto borrar` | Save your amount for `/calcular` and `/comparar` (stored per chat in the encrypted state) |
 | `/comision` · `/comision bullmarket` · `/comision 1,5` · `/comision iol` · `/comision lista` · `/comision reset` | Set a fee profile per chat in encrypted state for `/calcular` and `/comparar` |
 | `/comparar` | Every option ranked by 30-day return: caución (net), time deposits, wallets, top money market funds, with projected returns against inflation, not an execution quote |
+| `/senales` | Traffic-light signals for today (🟢 act · 🟡 no rush · 🔴 careful): whether 7D/30D pays more than rolling 1D net of fees, whether the 7D-1D spread is high or low for the last 60 days, the 1D trend over the last 5 sessions, and 1D against the best wallet and the average time deposit. Also added to the band alert and the pre-close summary |
 | `/dolar` · `/dolar salto 1,5` | Official, MEP, CCL and blue quotes with the gap to the official rate; change the jump alert threshold |
 | `/umbral` · `/umbral 1D 30` · `/umbral 7D baja 25` · `/umbral 30D auto` · `/umbral 30D off` · `/umbral reset` | Show or change the policy of each term |
 | `/sensibilidad` · `/sensibilidad reset` | Current `k` per term and feedback counts |
@@ -271,6 +272,8 @@ Changes made with `/umbral` are stored in the encrypted state and take precedenc
 | `BILLETERAS_FCI` | `Mercado Pago=Mercado Fondo - Clase A;Personal Pay=Delta Pesos - Clase X;Ualá=Ualintec Ahorro Pesos - Clase A` | Wallets that invest in a money market fund, as `Wallet=Fund class` |
 | `CUENTAS_REMUNERADAS` | *(empty)* | Fixed-rate accounts with no free data source, as `Name=TNA:cap`, e.g. `Naranja X=20:1000000;Ualá Plus=24:1000000` |
 | `FCI_MIN_PATRIMONIO` / `FCI_TOP` | `50000000000` / `2` | Minimum fund size for the ranking, and how many funds `/comparar` shows |
+| `SENALES_ENABLED` | `1` | Traffic-light signals in the band alert, the summary and `/senales` (`0` turns them off) |
+| `SENAL_PLAZO_MARGEN` / `SENAL_TEND_PTS` | `0.5` / `0.3` | Net APR points a longer term must add over rolling 1D to say "go longer", and points away from the 5-session average to call a trend |
 | `PUBLIC_DASHBOARD_THRESHOLDS` | *(empty)* | `1` shows your thresholds on the public chart |
 | `DRY_RUN` | *(empty)* | `1` logs messages instead of sending them |
 

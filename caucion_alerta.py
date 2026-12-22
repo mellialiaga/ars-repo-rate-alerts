@@ -37,6 +37,7 @@ import dolar
 import estado
 import oportunidad
 import resumen
+import senales
 import vigencia
 import umbrales
 from comun import (
@@ -593,11 +594,12 @@ def term_note(term, observed_terms):
     return f" (plazo {real} días)" if real and real != label_days(term) else ""
 
 
-def format_alert(tna_1d, tna_7d, band, pctls, spread, capital, tna_30d=None, observed_terms=None):
+def format_alert(tna_1d, tna_7d, band, pctls, spread, capital, tna_30d=None, observed_terms=None,
+                 senales_text=None):
     hora = now_ar().strftime("%H:%M")
     lines = ["<b>PSA Caucion Bot</b>", f"Hora: {hora} hs AR", ""]
     if tna_1d is not None:
-        lines.append(f"[{band}] <b>1D{term_note('1D', observed_terms)}:</b> {tna_1d:.2f}% TNA")
+        lines.append(f"{senales.band_tag(band)} <b>1D{term_note('1D', observed_terms)}:</b> {tna_1d:.2f}% TNA")
     if tna_7d is not None:
         lines.append(f"<b>7D:</b> {tna_7d:.2f}% TNA")
     if tna_30d is not None:
@@ -614,6 +616,9 @@ def format_alert(tna_1d, tna_7d, band, pctls, spread, capital, tna_30d=None, obs
     if capital and tna_1d is not None:
         renta = capital * tna_1d / 100 / 365
         lines += ["", f"Renta diaria est.: ${renta:,.0f}"]
+
+    if senales_text:
+        lines += ["", senales_text]
 
     return "\n".join(lines)
 
@@ -710,7 +715,10 @@ def send_daily_summary(state, users, rows, cmp, today=None, *, bench=None, decis
         if not bench:
             return status + "\n\nNo hay referencias de plazo fijo o inflación para comparar."
         cfg = calculadora.config_costos(state, bench.get("brokers_caucion") or [], user.get("chat_id"))
-        return status + "\n\n" + comparacion.format_summary_net(decision, bench, cfg) + "\n\n<b>Histórico de la rueda</b>\n" + text
+        sen = senales.texto(decision, rows, now_utc(), bench, cfg)
+        return (status + "\n\n" + comparacion.format_summary_net(decision, bench, cfg)
+                + ("\n\n" + sen if sen else "")
+                + "\n\n<b>Histórico de la rueda</b>\n" + text)
 
     res = broadcast(users, for_user, only=targets)
     done["chats"] = sorted(set(done["chats"]) | {c for c, ok in res.items() if ok})
@@ -915,9 +923,12 @@ def main():
             log.info("Notificar banda: %s (%s)", notify, motivo)
             sent_ok = True
             if notify:
+                brokers = (bench or {}).get("brokers_caucion") or []
                 sent_ok = delivered(broadcast(users, lambda u: format_alert(
                     rates.get("1D"), rates.get("7D"), band_1d, pctls_1d, spread,
-                    u.get("capital"), rates.get("30D"), observed_terms)))
+                    u.get("capital"), rates.get("30D"), observed_terms,
+                    senales.texto(eligible, all_rows, now_utc(), bench,
+                                  calculadora.config_costos(state, brokers, u.get("chat_id"))))))
                 if sent_ok:
                     state["last_notify_at"] = now_iso
                 else:
@@ -1174,6 +1185,17 @@ def process_commands(state, users, obs, band_1d, rows, cmp, now_iso=None, observ
         preferencias[clave] = {"anual": v}
         return "Listo.\n\n" + calculadora.describir_costos(costos(chat_id))
 
+    @comandos.con_chat
+    def h_senales(args, chat_id=None):
+        exactas = decision()
+        if not exactas:
+            return with_dashboard(vigencia.NO_CURRENT)
+        texto = senales.format_senales(senales.calcular(exactas, rows, now_utc(), bench, costos(chat_id)))
+        if not texto:
+            return with_dashboard("Todavía no tengo datos suficientes para dar señales.")
+        return with_dashboard(f"{senales.band_tag(band_1d)} 1D {exactas['1D']:.2f}% TNA\n\n{texto}"
+                              if band_1d in VALID_BANDS and "1D" in exactas else texto)
+
     def h_dolar(args):
         changed, err = dolar.apply_salto(args, state)
         if err:
@@ -1199,6 +1221,10 @@ def process_commands(state, users, obs, band_1d, rows, cmp, now_iso=None, observ
             current_iso=now_iso, observed_terms=observed_terms)),
         "resumen": lambda a: with_dashboard((today_summary_text(rows, None) or "Todavía no hay datos de hoy.") + "\n\nPara comparar con tasas recientes y tu comisión: /comparar."),
         "comparar": h_comparar,
+        "senales": h_senales,
+        "señales": h_senales,
+        "senal": h_senales,
+        "señal": h_senales,
         "umbral": h_umbral,
         "umbrales": h_umbral,
         "horarios": lambda a: with_dashboard(oportunidad.format_horarios(rows, now_ar())),
