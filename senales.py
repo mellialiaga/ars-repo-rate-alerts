@@ -239,6 +239,51 @@ def format_senales(senales, titulo=True):
     return "\n".join(lines)
 
 
+# ── Tablero público ──────────────────────────────
+
+NIVEL = {VERDE: "verde", AMARILLO: "amarillo", ROJO: "rojo"}
+
+
+def para_tablero(obs, rows, bench=None, vigentes=None, reading=None, cfg=None):
+    """Señales para el tablero público (docs/data/dashboard.json).
+
+    Usa los costos de referencia (config_costos() sin estado), nunca los de
+    un chat: el tablero es público y solo muestra datos de mercado.
+
+    vigentes: tasas de vigencia.decision_rates de esta corrida (lectura de hoy,
+    en horario). Si no hay, se calculan con la última lectura conocida (los
+    plazos leídos a esa misma hora) y se marcan como no vigentes, para que el
+    tablero muestre las de la última rueda en vez de quedar vacío.
+    """
+    if not SENALES_ENABLED:
+        return None
+    import calculadora
+    from datetime import datetime
+    cfg = cfg or calculadora.config_costos()
+    if vigentes and reading:
+        rates, as_of = dict(vigentes), reading
+    else:
+        stamps = [o["timestamp"] for o in (obs or {}).values() if o and o.get("timestamp")]
+        if not stamps:
+            return {"vigente": False, "as_of": None, "items": [], "aviso": AVISO}
+        as_of = max(stamps)
+        rates = {t: o["tna"] for t, o in obs.items() if o and o.get("timestamp") == as_of}
+    try:
+        cuando = datetime.fromisoformat(as_of)
+    except (TypeError, ValueError):
+        return {"vigente": False, "as_of": None, "items": [], "aviso": AVISO}
+    previas = [r for r in rows or [] if r["ts"] <= cuando]
+    items = [dict(s, nivel=NIVEL.get(s["color"], "amarillo"))
+             for s in calcular(rates, previas, cuando, bench, cfg)]
+    return {
+        "vigente": bool(vigentes and reading),
+        "as_of": as_of,
+        "items": items,
+        "comision_anual": cfg.get("comision_anual"),
+        "aviso": AVISO,
+    }
+
+
 def texto(rates, rows, now, bench=None, cfg=None):
     """Bloque listo para Telegram, o '' si no hay señales (o están apagadas)."""
     if not SENALES_ENABLED:

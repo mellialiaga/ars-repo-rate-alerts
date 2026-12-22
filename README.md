@@ -31,7 +31,7 @@ The simulation shows the messages it would have sent and prints the absolute pat
 python -m http.server 8000 --bind 127.0.0.1 --directory "<printed-path>"
 ```
 
-Open <http://localhost:8000>. The rates are synthetic; the simulation does not contact BYMA, ArgentinaDatos or Telegram. The dashboard loads Plotly from a CDN to render the chart.
+Open <http://localhost:8000>. The rates are synthetic; the simulation does not contact BYMA, ArgentinaDatos or Telegram. The dashboard draws its charts as plain SVG, with no chart library to download.
 
 Ready to use market data or receive alerts? See [Getting started](#getting-started) for deployment.
 
@@ -59,7 +59,7 @@ The [dashboard workflow](.github/workflows/scheduled-update.yml) is configured t
 2. **Appends** the reading to an append-only CSV time series (`docs/data/history.csv`).
 3. **Evaluates** three independent alert policies (adaptive anomaly, fixed threshold, percentile band) and, between 15:50 and 17:00 AR, a daily pre-close summary.
 4. **Answers** pending Telegram commands and feedback buttons, including a net-of-fees gain calculator, a "should I lend on caución?" comparison against time deposits, wallets and money market funds, and dollar quotes.
-5. **Publishes** `dashboard.json` and commits everything back to the repository. GitHub Pages serves the static dashboard (Plotly).
+5. **Publishes** `dashboard.json` and commits everything back to the repository. GitHub Pages serves the static dashboard: traffic-light signals first, then percentile bands, the rate curve and the history (plain HTML + SVG, light and dark themes).
 
 <table>
 <tr>
@@ -84,7 +84,7 @@ flowchart LR
         RUN --> DASH[("docs/data/dashboard.json")]
         RUN --> ENC[("data/state.enc<br/>scrypt + Fernet")]
         CSV & DASH & ENC --> GIT["git commit + push<br/>(git is the database)"]
-        GIT --> PAGES["GitHub Pages<br/>docs/index.html + Plotly"]
+        GIT --> PAGES["GitHub Pages<br/>docs/index.html (SVG)"]
     end
     BYMA["BYMA Data<br/>free endpoint"] -->|"POST, 3 retries"| RUN
     AD["ArgentinaDatos API<br/>time deposits, CPI"] -->|"once a day, cached"| RUN

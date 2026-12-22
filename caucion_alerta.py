@@ -1019,6 +1019,12 @@ def main():
             "window_days": adaptativo.ADAPT_WINDOW_DAYS,
             "hour": now_ar().hour,
         }
+    # Semáforo del tablero: señales con costos de referencia (no los de cada chat).
+    try:
+        payload["senales"] = senales.para_tablero(known_obs, all_rows, bench, eligible, decision_reading)
+    except Exception as e:  # el tablero se publica igual sin señales
+        log.warning("Señales del tablero no calculadas: %s", e)
+        payload["senales"] = None
     public_dashboard(payload, above, below, state.get("feedback_stats", {}))
     write_json(DASHBOARD_JSON, payload)
     log.info("Dashboard escrito -> %s", DASHBOARD_JSON)
