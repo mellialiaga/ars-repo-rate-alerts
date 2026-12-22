@@ -97,8 +97,12 @@ def _hora(iso):
         return None
 
 
-def format_dolar(quotes, state=None, umbral=None):
+def format_dolar(quotes, state=None, umbral=None, bench=None):
+    import bcra
+    mayorista_bcra = bcra.linea_mayorista(bench) if bench and bcra.BCRA_ENABLED else ""
     if not quotes:
+        if mayorista_bcra:
+            return "No pude leer las cotizaciones de DolarApi ahora. Probá en un rato.\n\n" + mayorista_bcra
         return "No pude leer el dólar ahora. Probá en un rato."
     lines = ["<b>Dólar</b> (compra / venta)"]
     oficial = (quotes.get("oficial") or {}).get("venta")
@@ -117,6 +121,8 @@ def format_dolar(quotes, state=None, umbral=None):
     horas = [h for h in (_hora(q.get("fecha")) for q in quotes.values()) if h]
     if horas:
         lines.append(f"<i>Actualizado {max(horas)} · DolarApi</i>")
+    if mayorista_bcra:
+        lines.append(mayorista_bcra)
     umbral = DOLAR_SALTO_PCT if umbral is None else umbral
     if DOLAR_AVISOS:
         lines.append(f"Aviso de saltos: prendido, desde {str(umbral).replace('.', ',')}%.")

@@ -90,7 +90,17 @@ DOLARES = [
 ]
 
 
+# BCRA, Principales variables (v4.0): {id: (fecha, valor)}.
+BCRA = {7: ("2026-12-11", 23.5), 12: ("2026-12-11", 21.9), 44: ("2026-12-11", 24.5),
+        5: ("2026-12-12", 1625.5)}
+
+
 def fake_get(url, timeout=0, **kw):
+    if "api.bcra.gob.ar" in url:
+        vid = int(url.split("/monetarias/")[1].split("?")[0])
+        fecha, valor = BCRA[vid]
+        return Resp({"status": 200, "results": [{"idVariable": vid, "detalle": [
+            {"fecha": fecha, "valor": valor}, {"fecha": "2026-12-10", "valor": valor - 0.25}]}]})
     if "mercadoDinero/ultimo" in url:
         return Resp(FCI_HOY)
     if "mercadoDinero/penultimo" in url:

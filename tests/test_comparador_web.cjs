@@ -60,4 +60,10 @@ assert.doesNotMatch(elements.cmpStatus.textContent, /% TNA/);
 vm.runInContext("renderComparison(payload, market, true)", ctx);
 assert.match(elements.cmpBox.textContent, /Sin tasas BYMA recientes/);
 assert.doesNotMatch(elements.cmpStatus.textContent, /% TNA/);
-console.log("Comparador web: bruto, Bull Market, manual inválido/válido y refresco verificados.");
+assert.match(elements.cmpBox.innerHTML || "", /^$|ArgentinaDatos/);
+vm.runInContext(`renderComparison({...payload, plazo_fijo_fuente: "BCRA", plazo_fijo_fecha: "2026-12-18",
+  badlar_tna: 22.8125}, market, false)`, ctx);
+assert.match(elements.cmpBox.innerHTML, /Plazo fijo promedio: 19\.50% TNA, 1\.60% en 30 días \(BCRA, dato 18\/12\)/);
+assert.match(elements.cmpBox.innerHTML, /BADLAR \(plazo fijo de más de \$1 millón\): 22\.81% TNA/);
+assert.match(elements.cmpBox.innerHTML, /Plazo fijo y BADLAR: BCRA/);
+console.log("Comparador web: bruto, Bull Market, manual inválido/válido, refresco y fuente BCRA verificados.");
