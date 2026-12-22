@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+
+# Configuración local del prototipo freemium (URL y clave pública de Supabase)
+freemium/web/config.js
