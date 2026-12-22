@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-22T14:10:25+00:00",
-  "quality": "ok",
+  "generated_at": "2026-12-22T14:25:49+00:00",
+  "quality": "error",
   "meta": {
     "csv_path": "docs/data/history.csv",
     "total_rows": 131,
@@ -14,8 +14,8 @@
   },
   "kpis": {
     "updated_at": "2026-12-22T14:10:23+00:00",
-    "checked_at": "2026-12-22T14:10:25+00:00",
-    "quality": "ok",
+    "checked_at": "2026-12-22T14:25:49+00:00",
+    "quality": "error",
     "as_of": {
       "1D": "2026-12-22T14:10:23+00:00",
       "7D": "2026-12-22T14:10:23+00:00",
@@ -28,12 +28,12 @@
       "7D",
       "30D"
     ],
-    "last_1d": 22.8127,
-    "last_7d": 23.2381,
-    "spread_7d_1d": 0.43,
-    "band_1d": "ACEPTABLE",
+    "last_1d": null,
+    "last_7d": null,
+    "spread_7d_1d": null,
+    "band_1d": "N/A",
     "n_1d_60d": 47,
-    "last_30d": 24.9788
+    "last_30d": null
   },
   "pctls": {
     "1D": {
@@ -838,37 +838,7 @@
       ]
     }
   },
-  "comparison": {
-    "plazo_fijo_tna": 21.02,
-    "plazo_fijo_30d": 1.73,
-    "plazo_fijo_max": 24.25,
-    "plazo_fijo_max_entidad": "BANCO MERIDIAN S.A.",
-    "inflacion_mensual": 1.5,
-    "inflacion_fecha": "2026-11-30",
-    "rows": [
-      {
-        "term": "1D",
-        "tna": 22.8127,
-        "rend_30d": 1.89,
-        "vs_pf": 0.16,
-        "real": 0.39
-      },
-      {
-        "term": "7D",
-        "tna": 23.2381,
-        "rend_30d": 1.92,
-        "vs_pf": 0.2,
-        "real": 0.42
-      },
-      {
-        "term": "30D",
-        "tna": 24.9788,
-        "rend_30d": 2.05,
-        "vs_pf": 0.33,
-        "real": 0.54
-      }
-    ]
-  },
+  "comparison": null,
   "events": {
     "band_changes_1d": [
       {
