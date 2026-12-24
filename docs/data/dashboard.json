@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24T00:09:19+00:00",
-  "quality": "partial",
+  "generated_at": "2026-12-24T14:10:34+00:00",
+  "quality": "no_data",
   "meta": {
     "csv_path": "docs/data/history.csv",
     "total_rows": 179,
@@ -14,8 +14,8 @@
   },
   "kpis": {
     "updated_at": "2026-12-24T00:09:19+00:00",
-    "checked_at": "2026-12-24T00:09:19+00:00",
-    "quality": "partial",
+    "checked_at": "2026-12-24T14:10:34+00:00",
+    "quality": "no_data",
     "as_of": {
       "1D": "2026-12-23T00:40:08+00:00",
       "7D": "2026-12-24T00:09:19+00:00",
@@ -29,11 +29,11 @@
       "30D"
     ],
     "last_1d": null,
-    "last_7d": 24.161,
+    "last_7d": null,
     "spread_7d_1d": null,
     "band_1d": "N/A",
     "n_1d_60d": 57,
-    "last_30d": 25.4673
+    "last_30d": null
   },
   "pctls": {
     "1D": {
@@ -1102,20 +1102,29 @@
   "adaptive": {
     "bands": {
       "1D": {
-        "n": 1,
-        "k": 2.0
+        "mean": 23.33,
+        "low": 22.0,
+        "high": 24.66,
+        "k": 2.0,
+        "n": 20
       },
       "7D": {
-        "n": 1,
-        "k": 2.0
+        "mean": 23.78,
+        "low": 22.42,
+        "high": 25.14,
+        "k": 2.0,
+        "n": 19
       },
       "30D": {
-        "n": 1,
-        "k": 2.0
+        "mean": 24.7,
+        "low": 23.23,
+        "high": 26.16,
+        "k": 2.0,
+        "n": 21
       }
     },
     "window_days": 28,
-    "hour": 21
+    "hour": 11
   },
   "senales": {
     "vigente": false,
@@ -1129,31 +1138,31 @@
     "variables": {
       "badlar": {
         "nombre": "BADLAR bancos privados",
-        "valor": 23.25,
-        "fecha": "2026-12-21",
-        "anterior": 22.8125,
-        "fecha_anterior": "2026-12-18"
+        "valor": 23.6875,
+        "fecha": "2026-12-22",
+        "anterior": 23.25,
+        "fecha_anterior": "2026-12-21"
       },
       "plazo_fijo_30d": {
         "nombre": "Plazo fijo 30 días (promedio)",
-        "valor": 21.9,
-        "fecha": "2026-12-21",
+        "valor": 22.36,
+        "fecha": "2026-12-22",
         "anterior": 21.9,
-        "fecha_anterior": "2026-12-18"
+        "fecha_anterior": "2026-12-21"
       },
       "tamar": {
         "nombre": "TAMAR bancos privados",
-        "valor": 24.9375,
-        "fecha": "2026-12-21",
-        "anterior": 24.5,
-        "fecha_anterior": "2026-12-18"
+        "valor": 25.25,
+        "fecha": "2026-12-22",
+        "anterior": 24.9375,
+        "fecha_anterior": "2026-12-21"
       },
       "mayorista": {
         "nombre": "Dólar mayorista (A 3500)",
-        "valor": 1627.707,
-        "fecha": "2026-12-22",
-        "anterior": 1627.8935,
-        "fecha_anterior": "2026-12-21"
+        "valor": 1629.2208,
+        "fecha": "2026-12-23",
+        "anterior": 1627.707,
+        "fecha_anterior": "2026-12-22"
       }
     }
   }
