@@ -1,10 +1,10 @@
 {
-  "fetched_at": "2026-12-24T14:10:32+00:00",
+  "fetched_at": "2026-12-25T14:10:44+00:00",
   "fuente": "ArgentinaDatos",
   "plazo_fijo": {
-    "tna_promedio": 21.04,
+    "tna_promedio": 20.99,
     "tna_max": 24.25,
-    "entidad_max": "BANCO MERIDIAN S.A.",
+    "entidad_max": "BANCO DE COMERCIO S.A.",
     "n_bancos": 32
   },
   "inflacion": {
@@ -12,7 +12,7 @@
     "fecha": "2026-11-30"
   },
   "fci": {
-    "fecha": "2026-12-23",
+    "fecha": "2026-12-24",
     "fondos": [
       {
         "fondo": "Super Ahorro Plus - Clase B",
@@ -37,10 +37,10 @@
       },
       {
         "fondo": "MAF Liquidez - Clase B",
-        "tna": 22.62,
-        "patrimonio": 53631294319.45,
+        "tna": 22.55,
+        "patrimonio": 56459703915.48,
         "dias": 1,
-        "fecha": "2026-12-23"
+        "fecha": "2026-12-24"
       },
       {
         "fondo": "Vinci Compass Liquidez - Clase F",
@@ -50,16 +50,30 @@
         "fecha": "2026-12-23"
       },
       {
+        "fondo": "IAM Ahorro Pesos - Clase B",
+        "tna": 21.94,
+        "patrimonio": 608274795137.78,
+        "dias": 1,
+        "fecha": "2026-12-24"
+      },
+      {
+        "fondo": "SBS Ahorro Pesos - Clase D",
+        "tna": 21.72,
+        "patrimonio": 87120025923.43,
+        "dias": 1,
+        "fecha": "2026-12-24"
+      },
+      {
+        "fondo": "Fundcorp Liquidez - Clase C",
+        "tna": 21.57,
+        "patrimonio": 71737665346.08,
+        "dias": 1,
+        "fecha": "2026-12-24"
+      },
+      {
         "fondo": "Pellegrini Renta Pesos - Clase B",
         "tna": 21.51,
         "patrimonio": 2085607606349.66,
-        "dias": 1,
-        "fecha": "2026-12-23"
-      },
-      {
-        "fondo": "Champaquí Fondo Inmediato Plus - Clase D",
-        "tna": 21.47,
-        "patrimonio": 66227512088.18,
         "dias": 1,
         "fecha": "2026-12-23"
       },
@@ -73,7 +87,7 @@
       {
         "fondo": "Pellegrini Liquidez Pesos - Clase C",
         "tna": 21.41,
-        "patrimonio": 268046288319.95,
+        "patrimonio": 291958355129.82,
         "dias": 1,
         "fecha": "2026-12-23"
       },
@@ -93,43 +107,15 @@
       },
       {
         "fondo": "MAF Money Market - Clase B",
-        "tna": 21.35,
-        "patrimonio": 132478213161.41,
+        "tna": 21.12,
+        "patrimonio": 121260333548.77,
         "dias": 1,
-        "fecha": "2026-12-23"
-      },
-      {
-        "fondo": "Champaquí Fondo Inmediato Plus - Clase B",
-        "tna": 21.2,
-        "patrimonio": 129002670710.2,
-        "dias": 1,
-        "fecha": "2026-12-23"
-      },
-      {
-        "fondo": "Premier Renta CP en Pesos - Clase C",
-        "tna": 21.2,
-        "patrimonio": 727954843077.11,
-        "dias": 1,
-        "fecha": "2026-12-23"
-      },
-      {
-        "fondo": "SBS Ahorro Pesos - Clase D",
-        "tna": 21.06,
-        "patrimonio": 87118178367.07,
-        "dias": 1,
-        "fecha": "2026-12-23"
+        "fecha": "2026-12-24"
       },
       {
         "fondo": "Adcap Ahorro Pesos Fondo de Dinero - Clase B",
         "tna": 21.05,
-        "patrimonio": 384870520025.06,
-        "dias": 1,
-        "fecha": "2026-12-23"
-      },
-      {
-        "fondo": "Lombard Renta en Pesos - Clase B",
-        "tna": 21.05,
-        "patrimonio": 1473543393384.67,
+        "patrimonio": 384834043025.06,
         "dias": 1,
         "fecha": "2026-12-23"
       },
@@ -141,6 +127,13 @@
         "fecha": "2026-12-23"
       },
       {
+        "fondo": "SBS Ahorro Pesos - Clase B",
+        "tna": 20.97,
+        "patrimonio": 121243052834.65,
+        "dias": 1,
+        "fecha": "2026-12-24"
+      },
+      {
         "fondo": "Toronto Trust Ahorro - Clase B",
         "tna": 20.97,
         "patrimonio": 382582963926.28,
@@ -148,21 +141,28 @@
         "fecha": "2026-12-23"
       },
       {
-        "fondo": "IAM Ahorro Pesos - Clase B",
-        "tna": 20.94,
-        "patrimonio": 619846179384.85,
+        "fondo": "Allaria Ahorro - Clase C",
+        "tna": 20.88,
+        "patrimonio": 472367087390.82,
         "dias": 1,
         "fecha": "2026-12-23"
+      },
+      {
+        "fondo": "Fundcorp Liquidez - Clase B",
+        "tna": 20.82,
+        "patrimonio": 146298599712.28,
+        "dias": 1,
+        "fecha": "2026-12-24"
       }
     ],
     "min_patrimonio": 50000000000.0,
     "fondos_todos": [
       {
         "fondo": "Delta Pesos - Clase X",
-        "tna": 19.66,
-        "patrimonio": 445033016876.65,
+        "tna": 19.8,
+        "patrimonio": 445274492290.6,
         "dias": 1,
-        "fecha": "2026-12-23"
+        "fecha": "2026-12-24"
       },
       {
         "fondo": "Mercado Fondo - Clase A",
@@ -296,34 +296,34 @@
   ],
   "bcra": {
     "fuente": "BCRA",
-    "fetched_at": "2026-12-24T14:10:33+00:00",
+    "fetched_at": "2026-12-25T14:10:44+00:00",
     "variables": {
       "badlar": {
-        "valor": 23.6875,
-        "fecha": "2026-12-22",
-        "anterior": 23.25,
-        "fecha_anterior": "2026-12-21",
+        "valor": 23.25,
+        "fecha": "2026-12-23",
+        "anterior": 23.6875,
+        "fecha_anterior": "2026-12-22",
         "id": 7
       },
       "plazo_fijo_30d": {
-        "valor": 22.36,
-        "fecha": "2026-12-22",
-        "anterior": 21.9,
-        "fecha_anterior": "2026-12-21",
+        "valor": 22.44,
+        "fecha": "2026-12-23",
+        "anterior": 22.36,
+        "fecha_anterior": "2026-12-22",
         "id": 12
       },
       "tamar": {
-        "valor": 25.25,
-        "fecha": "2026-12-22",
-        "anterior": 24.9375,
-        "fecha_anterior": "2026-12-21",
+        "valor": 24.625,
+        "fecha": "2026-12-23",
+        "anterior": 25.25,
+        "fecha_anterior": "2026-12-22",
         "id": 44
       },
       "mayorista": {
-        "valor": 1629.2208,
-        "fecha": "2026-12-23",
-        "anterior": 1627.707,
-        "fecha_anterior": "2026-12-22",
+        "valor": 1629.9277,
+        "fecha": "2026-12-24",
+        "anterior": 1629.2208,
+        "fecha_anterior": "2026-12-23",
         "id": 5
       }
     }
