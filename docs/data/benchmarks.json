@@ -1,11 +1,11 @@
 {
-  "fetched_at": "2026-12-25T14:10:44+00:00",
+  "fetched_at": "2026-12-28T14:10:37+00:00",
   "fuente": "ArgentinaDatos",
   "plazo_fijo": {
-    "tna_promedio": 20.99,
+    "tna_promedio": 21.13,
     "tna_max": 24.25,
     "entidad_max": "BANCO DE COMERCIO S.A.",
-    "n_bancos": 32
+    "n_bancos": 44
   },
   "inflacion": {
     "mensual": 1.5,
@@ -296,7 +296,7 @@
   ],
   "bcra": {
     "fuente": "BCRA",
-    "fetched_at": "2026-12-25T14:10:44+00:00",
+    "fetched_at": "2026-12-28T14:10:39+00:00",
     "variables": {
       "badlar": {
         "valor": 23.25,
