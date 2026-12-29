@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Comandos de Telegram (/tasa, /calcular, /comparar, /dolar, /resumen, /umbral, /ayuda).
+Comandos de Telegram (/tasa, /calcular, /comparar, /caucion, /dolar, /resumen, /umbral, /ayuda).
 
 El bot corre en GitHub Actions, no en un servidor siempre prendido, así que
 no puede contestar al instante. En cada corrida programada (cada 10 minutos,
@@ -27,7 +27,10 @@ HELP_TEXT = (
     "/calcular 1.000.000 – cuánto ganás neto con ese monto (o con el de /monto)\n"
     "/monto 1.000.000 – guardar tu monto para /calcular y /comparar\n"
     "/comision bullmarket o /comision 1,5 – tu perfil de costos (/comision lista)\n"
-    "/comparar – ¿conviene caucionar? vs plazo fijo, billeteras y fondos\n"    "/senales – qué conviene hoy, con semáforo: plazo, spread, tendencia y alternativas\n"
+    "/comparar – ¿conviene caucionar? vs plazo fijo, billeteras y fondos\n"
+    "/caucion 1.000.000 1D 23,1 – anotar una caución que hiciste (monto, plazo, TNA)\n"
+    "/cauciones – tus cauciones contra el promedio de BYMA y tu ganancia neta\n"
+    "/senales – qué conviene hoy, con semáforo: plazo, spread, tendencia y alternativas\n"
     "/dolar – oficial, MEP, CCL y blue (/dolar salto 2 cambia el aviso)\n"
     "/resumen – cómo viene el día contra ayer\n"
     "/horarios – a qué hora suele estar más alta la tasa (y si ya aprendí)\n"
@@ -205,6 +208,12 @@ def handle_updates(updates, allowed_chat_ids, handlers, now=None):
         handler = handlers.get(cmd)
         if handler is None:
             text = f"No conozco /{cmd}.\n\n{HELP_TEXT}"
+        elif getattr(handler, "con_fecha", False):
+            # Comandos que necesitan cuándo se mandó el mensaje (/caucion).
+            sent_at = msg.get("date")
+            enviado = (datetime.fromtimestamp(sent_at, timezone.utc)
+                       if isinstance(sent_at, (int, float)) else None)
+            text = handler(args, chat_id=chat_id, enviado=enviado)
         elif getattr(handler, "con_chat", False):
             # Comandos con datos por persona (/monto, /calcular, /comparar).
             text = handler(args, chat_id=chat_id)
@@ -226,6 +235,13 @@ def handle_updates(updates, allowed_chat_ids, handlers, now=None):
 def con_chat(fn):
     """Marca un handler que necesita saber qué chat escribió."""
     fn.con_chat = True
+    return fn
+
+
+def con_fecha(fn):
+    """Marca un handler que necesita el chat y la hora en que se mandó el mensaje."""
+    fn.con_chat = True
+    fn.con_fecha = True
     return fn
 
 
