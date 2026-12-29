@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-29T18:10:37+00:00",
+  "generated_at": "2026-12-29T19:10:21+00:00",
   "quality": "ok",
   "meta": {
     "csv_path": "docs/data/history.csv",
-    "total_rows": 218,
+    "total_rows": 221,
     "pctl_window_days": 60,
     "lookback_days": 180,
     "terms": [
@@ -13,13 +13,13 @@
     ]
   },
   "kpis": {
-    "updated_at": "2026-12-29T18:10:37+00:00",
-    "checked_at": "2026-12-29T18:10:37+00:00",
+    "updated_at": "2026-12-29T19:10:20+00:00",
+    "checked_at": "2026-12-29T19:10:21+00:00",
     "quality": "ok",
     "as_of": {
-      "1D": "2026-12-29T18:10:37+00:00",
-      "7D": "2026-12-29T18:10:37+00:00",
-      "30D": "2026-12-29T18:10:37+00:00"
+      "1D": "2026-12-29T19:10:20+00:00",
+      "7D": "2026-12-29T19:10:20+00:00",
+      "30D": "2026-12-29T19:10:20+00:00"
     },
     "observed_terms": {},
     "source": "BYMA",
@@ -28,19 +28,19 @@
       "7D",
       "30D"
     ],
-    "last_1d": 25.1453,
-    "last_7d": 25.4521,
-    "spread_7d_1d": 0.31,
+    "last_1d": 25.0482,
+    "last_7d": 25.4162,
+    "spread_7d_1d": 0.37,
     "band_1d": "EXCELENTE",
-    "n_1d_60d": 70,
-    "last_30d": 26.4482
+    "n_1d_60d": 71,
+    "last_30d": 26.413
   },
   "pctls": {
     "1D": {
-      "p40": 22.7707,
-      "p60": 23.6288,
-      "p75": 23.8505,
-      "n": 70
+      "p40": 22.7715,
+      "p60": 23.6342,
+      "p75": 23.9017,
+      "n": 71
     }
   },
   "data": {
@@ -325,6 +325,10 @@
         {
           "t": "2026-12-29T18:10:37+00:00",
           "v": 25.1453
+        },
+        {
+          "t": "2026-12-29T19:10:20+00:00",
+          "v": 25.0482
         }
       ],
       "7D": [
@@ -607,6 +611,10 @@
         {
           "t": "2026-12-29T18:10:37+00:00",
           "v": 25.4521
+        },
+        {
+          "t": "2026-12-29T19:10:20+00:00",
+          "v": 25.4162
         }
       ],
       "30D": [
@@ -921,6 +929,10 @@
         {
           "t": "2026-12-29T18:10:37+00:00",
           "v": 26.4482
+        },
+        {
+          "t": "2026-12-29T19:10:20+00:00",
+          "v": 26.413
         }
       ],
       "spread_7d_1d": [
@@ -1167,15 +1179,19 @@
         {
           "t": "2026-12-29T18:10:37+00:00",
           "v": 0.31
+        },
+        {
+          "t": "2026-12-29T19:10:20+00:00",
+          "v": 0.37
         }
       ]
     },
     "last": {
-      "1D": 25.1453,
-      "7D": 25.4521,
-      "30D": 26.4482,
-      "spread_7d_1d": 0.31,
-      "updated_at": "2026-12-29T18:10:37+00:00",
+      "1D": 25.0482,
+      "7D": 25.4162,
+      "30D": 26.413,
+      "spread_7d_1d": 0.37,
+      "updated_at": "2026-12-29T19:10:20+00:00",
       "source": "BYMA"
     }
   },
@@ -1203,11 +1219,11 @@
         {
           "period": "2026-S53",
           "start": "2026-12-28",
-          "avg": 24.62,
+          "avg": 24.65,
           "min": 23.73,
           "max": 25.62,
-          "close": 25.15,
-          "n": 13
+          "close": 25.05,
+          "n": 14
         }
       ],
       "7D": [
@@ -1232,11 +1248,11 @@
         {
           "period": "2026-S53",
           "start": "2026-12-28",
-          "avg": 24.76,
+          "avg": 24.8,
           "min": 23.9,
           "max": 25.66,
-          "close": 25.45,
-          "n": 13
+          "close": 25.42,
+          "n": 14
         }
       ],
       "30D": [
@@ -1261,11 +1277,11 @@
         {
           "period": "2026-S53",
           "start": "2026-12-28",
-          "avg": 25.81,
+          "avg": 25.86,
           "min": 25.21,
           "max": 26.62,
-          "close": 26.45,
-          "n": 13
+          "close": 26.41,
+          "n": 14
         }
       ]
     },
@@ -1274,33 +1290,33 @@
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 23.31,
+          "avg": 23.33,
           "min": 22.01,
           "max": 25.62,
-          "close": 25.15,
-          "n": 70
+          "close": 25.05,
+          "n": 71
         }
       ],
       "7D": [
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 23.84,
+          "avg": 23.86,
           "min": 22.67,
           "max": 25.66,
-          "close": 25.45,
-          "n": 70
+          "close": 25.42,
+          "n": 71
         }
       ],
       "30D": [
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 25.11,
+          "avg": 25.13,
           "min": 22.31,
           "max": 26.62,
-          "close": 26.45,
-          "n": 78
+          "close": 26.41,
+          "n": 79
         }
       ]
     }
@@ -1319,21 +1335,21 @@
     "rows": [
       {
         "term": "1D",
-        "tna": 25.1453,
-        "rend_30d": 2.09,
-        "vs_pf": 0.29,
-        "real": 0.58
+        "tna": 25.0482,
+        "rend_30d": 2.08,
+        "vs_pf": 0.28,
+        "real": 0.57
       },
       {
         "term": "7D",
-        "tna": 25.4521,
+        "tna": 25.4162,
         "rend_30d": 2.11,
-        "vs_pf": 0.31,
+        "vs_pf": 0.3,
         "real": 0.6
       },
       {
         "term": "30D",
-        "tna": 26.4482,
+        "tna": 26.413,
         "rend_30d": 2.17,
         "vs_pf": 0.37,
         "real": 0.66
@@ -1389,62 +1405,62 @@
   "adaptive": {
     "bands": {
       "1D": {
-        "mean": 23.21,
-        "low": 21.57,
-        "high": 24.85,
+        "mean": 23.0,
+        "low": 21.37,
+        "high": 24.63,
         "k": 2.0,
-        "n": 23
+        "n": 25
       },
       "7D": {
-        "mean": 23.69,
-        "low": 22.61,
-        "high": 24.76,
+        "mean": 23.7,
+        "low": 22.59,
+        "high": 24.81,
         "k": 2.0,
-        "n": 23
+        "n": 24
       },
       "30D": {
-        "mean": 25.17,
-        "low": 24.49,
-        "high": 25.86,
+        "mean": 25.2,
+        "low": 24.57,
+        "high": 25.83,
         "k": 2.0,
-        "n": 27
+        "n": 29
       }
     },
     "window_days": 28,
-    "hour": 15
+    "hour": 16
   },
   "senales": {
     "vigente": true,
-    "as_of": "2026-12-29T18:10:37+00:00",
+    "as_of": "2026-12-29T19:10:20+00:00",
     "items": [
       {
         "color": "🟢",
         "etiqueta": "ALARGAR A 30D",
-        "texto": "30D rinde +1,05 pts de TNA neta más que renovar 1D 30 días. A cambio, la plata queda 30 días sin poder sacarla.",
+        "texto": "30D rinde +1,11 pts de TNA neta más que renovar 1D 30 días. A cambio, la plata queda 30 días sin poder sacarla.",
         "nivel": "verde"
       },
       {
         "color": "🟡",
         "etiqueta": "SPREAD NORMAL",
-        "texto": "Spread +0,31: dentro de lo habitual (mediana 60 días +0,34). Ir a 7D paga el premio de siempre.",
+        "texto": "Spread +0,37: dentro de lo habitual (mediana 60 días +0,36). Ir a 7D paga el premio de siempre.",
         "nivel": "amarillo"
       },
       {
         "color": "🟢",
         "etiqueta": "1D EN SUBA",
-        "texto": "25,15 hoy contra 22,49 de promedio en las últimas 5 ruedas (+2,65 pts, 2 ruedas seguidas). Renovar a 1D aprovecha la suba día a día.",
+        "texto": "25,05 hoy contra 22,49 de promedio en las últimas 5 ruedas (+2,56 pts, 2 ruedas seguidas). Renovar a 1D aprovecha la suba día a día.",
         "nivel": "verde"
       },
       {
         "color": "🟢",
         "etiqueta": "1D LE GANA A LA BILLETERA",
-        "texto": "1D renovada rinde 1,95 % neto en 30 días; Ualá 1,77 % y Plazo fijo (promedio) 1,80 %. Caucionar paga +0,15 pts más en el mes.",
+        "texto": "1D renovada rinde 1,94 % neto en 30 días; Ualá 1,77 % y Plazo fijo (promedio) 1,80 %. Caucionar paga +0,14 pts más en el mes.",
         "nivel": "verde"
       },
       {
         "color": "🟢",
         "etiqueta": "1D LE GANA A BADLAR",
-        "texto": "1D renovada rinde 1,95 % neto en 30 días; un plazo fijo de más de $1 millón a BADLAR 22,62 % TNA da 1,86 % (BCRA, dato 24/12). Caucionar paga +0,09 pts más en el mes y la plata queda libre cada día.",
+        "texto": "1D renovada rinde 1,94 % neto en 30 días; un plazo fijo de más de $1 millón a BADLAR 22,62 % TNA da 1,86 % (BCRA, dato 24/12). Caucionar paga +0,08 pts más en el mes y la plata queda libre cada día.",
         "nivel": "verde"
       }
     ],
