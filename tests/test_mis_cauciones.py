@@ -144,15 +144,19 @@ class ComandoTests(unittest.TestCase):
         state = {"comisiones_por_chat": {"101": {"anual": 1.5}}}
         textos = self.correr(state, [(101, "/caucion 1.000.000 1D 23,1", ayer),
                                      (202, "/caución 500k 1D 25,5", self.now),
-                                     (101, "/cauciones", self.now)], rows)
+                                     (101, "/cauciones", self.now),
+                                     (101, "/caucion 1 costo 100", self.now)], rows)
         mias = state["cauciones_por_chat"]["101"]
         self.assertEqual(mias[0]["fecha"], "2026-12-28")
         self.assertEqual(state["cauciones_por_chat"]["202"][0]["monto"], 500_000)
         self.assertIn("Anoté tu caución #1", textos[0])
         self.assertIn("BYMA 1D del 28/12", textos[0])
         self.assertIn("1,50% anual", textos[0])
+        self.assertIn("/caucion 1 costo 120", textos[0])
         self.assertIn("puntos arriba", textos[1])
         self.assertIn("Tus cauciones</b> (1)", textos[2])
+        self.assertEqual(mias[0]["costo_real"], 100)
+        self.assertIn("cobró tu bróker", textos[3])
 
     def test_caucion_sin_argumentos_explica_y_avisa_la_demora(self):
         textos = self.correr({}, [(101, "/caucion", self.now)], [])
@@ -162,6 +166,53 @@ class ComandoTests(unittest.TestCase):
         state = {}
         self.correr(state, [(999, "/caucion 1.000.000 1D 23", self.now)], [])
         self.assertNotIn("cauciones_por_chat", state)
+
+
+class CostoRealTests(unittest.TestCase):
+    def test_costo_en_el_alta(self):
+        r, err = mc.parse(["1.000.000", "1D", "23,1", "costo", "120"], HOY)
+        self.assertIsNone(err)
+        self.assertEqual(r["costo_real"], 120)
+        neto, costo, real = mc.neto_y_costo(r, CFG)
+        self.assertTrue(real)
+        self.assertAlmostEqual(neto, mc.bruto(r) - 120)
+
+    def test_neto_total_acreditado_se_le_resta_el_monto(self):
+        r, err = mc.parse(["1.000.000", "1D", "23,1", "neto", "1.000.590"], HOY)
+        self.assertIsNone(err)
+        self.assertEqual(r["neto_real"], 590)
+
+    def test_valores_imposibles(self):
+        self.assertIn("bruto", mc.parse(["1.000.000", "1D", "23,1", "neto", "900"], HOY)[1])
+        self.assertIn("bruto", mc.parse(["1.000.000", "1D", "23,1", "costo", "700"], HOY)[1])
+
+    def test_sin_costo_real_se_estima_con_comision(self):
+        r, _ = mc.parse(["1.000.000", "1D", "23,1"], HOY)
+        neto, _, real = mc.neto_y_costo(r, CFG)
+        self.assertFalse(real)
+        self.assertAlmostEqual(neto, calculadora.ganancia(1e6, 23.1, 1, CFG)["neto"])
+
+    def test_cargar_despues_y_volver_al_estimado(self):
+        state = {}
+        mc.agregar(state, 101, {"fecha": "2026-12-29", "monto": 1e6, "dias": 1, "tna": 23.1})
+        self.assertTrue(mc.es_actualizacion(["1", "costo", "100"]))
+        self.assertFalse(mc.es_actualizacion(["1000000", "1D", "23"]))
+        self.assertIn("cobró tu bróker", mc.actualizar(state, 101, ["1", "costo", "100"], CFG))
+        c = mc.lista(state, 101)[0]
+        self.assertEqual(c["costo_real"], 100)
+        mc.actualizar(state, 101, ["#1", "neto", "580"], CFG)
+        self.assertNotIn("costo_real", c)
+        self.assertEqual(c["neto_real"], 580)
+        mc.actualizar(state, 101, ["1", "estimado"], CFG)
+        self.assertNotIn("neto_real", c)
+        self.assertIn("No tenés una caución #9", mc.actualizar(state, 101, ["9", "costo", "1"], CFG))
+
+    def test_lista_marca_las_estimadas(self):
+        mias = [{"id": 1, "fecha": "2026-12-29", "monto": 1e6, "dias": 1, "tna": 23.0, "costo_real": 100},
+                {"id": 2, "fecha": "2026-12-29", "monto": 1e6, "dias": 1, "tna": 23.0}]
+        texto = mc.format_lista(mias, [], CFG, HOY)
+        self.assertIn("neto est.", texto)
+        self.assertIn("(1 de 2)", texto)
 
 
 class ResumenTests(unittest.TestCase):

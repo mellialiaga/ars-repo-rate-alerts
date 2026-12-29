@@ -14,7 +14,11 @@ y el bot las compara con el mercado:
 - cuánto habrías ganado neto a esa tasa promedio, con tu comisión;
 - en una caución de más de 4 días ya vencida, cuánto habrías ganado
   renovando a 1 día con el promedio de BYMA de cada día;
-- la ganancia neta acumulada (cobrada y a cobrar) con tu comisión.
+- la ganancia neta acumulada (cobrada y a cobrar).
+
+La ganancia neta sale de lo que cobró el bróker si lo cargás (costo en pesos
+o neto acreditado, en el alta o después con /caucion N costo 120); si no, se
+estima con la comisión de /comision.
 
 Las cauciones se guardan sólo en el estado cifrado del bot
 (state["cauciones_por_chat"], data/state.enc con PSA_STATE_KEY). No van al
@@ -36,6 +40,8 @@ USO = (
     "/caucion 1.000.000 1D 23,1 – monto, plazo y TNA (fecha de hoy)\n"
     "/caucion 1.000.000 7D 24,5 22/12 – con otra fecha\n"
     "/caucion 1D 23,1 – usa tu monto de /monto\n"
+    "/caucion 3 costo 120 – lo que te cobró el bróker en pesos (o /caucion 3 neto 590, "
+    "lo que ganaste; también va al final del alta: ... 23,1 costo 120)\n"
     "/cauciones – tus cauciones contra el promedio de BYMA\n"
     "/caucion borrar 3 – borra la #3 (o /caucion borrar ultima)\n\n"
     "Las anoto en la próxima corrida (cada 10 min, lun a vie de 11 a 17 hs). "
@@ -92,6 +98,16 @@ def parse(args, hoy, monto_guardado=None):
     `hoy` es la fecha (AR) en que se mandó el mensaje.
     """
     fecha, dias, tasa, numeros = None, None, None, []
+    real = {}
+    args = list(args)
+    i = 0
+    while i < len(args):
+        clave = _CLAVES_REAL.get(args[i].lower().rstrip(":"))
+        if clave and i + 1 < len(args):
+            real[clave] = args[i + 1]
+            del args[i:i + 2]
+            continue
+        i += 1
     for a in args:
         low = a.lower()
         if fecha is None and (low in ("hoy", "ayer") or _FECHA.match(low)):
@@ -138,7 +154,98 @@ def parse(args, hoy, monto_guardado=None):
         return None, "La fecha no puede ser futura."
     if (hoy - fecha).days > 366:
         return None, "Sólo anoto cauciones del último año."
-    return {"fecha": fecha.isoformat(), "monto": round(monto, 2), "dias": dias, "tna": round(tasa, 4)}, None
+    registro = {"fecha": fecha.isoformat(), "monto": round(monto, 2), "dias": dias, "tna": round(tasa, 4)}
+    for clave, texto in real.items():
+        err = cargar_real(registro, clave, texto)
+        if err:
+            return None, err
+    return registro, None
+
+
+# ── Lo que cobró el bróker ───────────────────────
+
+_CLAVES_REAL = {
+    "costo": "costo", "costos": "costo", "gastos": "costo", "cobro": "costo", "cobró": "costo",
+    "neto": "neto", "ganancia": "neto", "gane": "neto", "gané": "neto", "acreditado": "neto",
+    "acreditaron": "neto",
+}
+
+
+def bruto(c):
+    return c["monto"] * c["tna"] / 100 * c["dias"] / 365
+
+
+def cargar_real(c, clave, texto):
+    """
+    Guarda en la caución lo que dice la boleta del bróker:
+    - costo: lo que te cobraron en pesos (comisión + derechos + IVA);
+    - neto: lo que ganaste neto. Si ponés el total acreditado (capital más
+      ganancia), se le resta el monto.
+    Devuelve un error o None.
+    """
+    v = calculadora.parse_monto(texto)
+    if v is None and str(texto).strip() in ("0", "$0"):
+        v = 0.0
+    if v is None:
+        return f"No entendí «{texto}». Ejemplo: costo 120 o neto 590 (en pesos)."
+    b = bruto(c)
+    if clave == "neto":
+        if v > c["monto"]:
+            v -= c["monto"]  # mandó el total acreditado
+        if not 0 < v <= b * 1.001:
+            return (f"El neto tiene que ser la ganancia en pesos y no puede superar el interés bruto "
+                    f"({fmt_pesos(b)}). Ejemplo: neto 590, o el total acreditado.")
+        c.pop("costo_real", None)
+        c["neto_real"] = round(v, 2)
+    else:
+        if not 0 <= v < b:
+            return (f"El costo tiene que estar entre $0 y el interés bruto ({fmt_pesos(b)}). "
+                    "Ejemplo: costo 120.")
+        c.pop("neto_real", None)
+        c["costo_real"] = round(v, 2)
+    return None
+
+
+def neto_y_costo(c, cfg):
+    """(neto, costos, real?) con lo que cargaste o, si no, con /comision."""
+    est = calculadora.ganancia(c["monto"], c["tna"], c["dias"], cfg)
+    if c.get("neto_real") is not None:
+        return c["neto_real"], est["bruto"] - c["neto_real"], True
+    if c.get("costo_real") is not None:
+        return est["bruto"] - c["costo_real"], c["costo_real"], True
+    return est["neto"], est["costos"], False
+
+
+def actualizar(state, chat_id, args, cfg):
+    """/caucion 3 costo 120 · /caucion 3 neto 590 · /caucion 3 estimado (vuelve a /comision)."""
+    n = int(args[0].lstrip("#"))
+    c = next((x for x in lista(state, chat_id) if x.get("id") == n), None)
+    if c is None:
+        return f"No tenés una caución #{n}. Mirá la lista con /cauciones."
+    if args[1].lower() in ("estimado", "estimar", "borrar"):
+        c.pop("neto_real", None)
+        c.pop("costo_real", None)
+        return f"Listo, la #{n} vuelve a usar el costo estimado con /comision."
+    clave = _CLAVES_REAL.get(args[1].lower().rstrip(":"))
+    if not clave or len(args) < 3:
+        return "Ejemplo: /caucion 3 costo 120 o /caucion 3 neto 590"
+    err = cargar_real(c, clave, args[2])
+    if err:
+        return err
+    neto, costo, _ = neto_y_costo(c, cfg)
+    est = calculadora.ganancia(c["monto"], c["tna"], c["dias"], cfg)
+    return (f"Listo, la #{n} ({_corta(c)}) queda con lo que cobró tu bróker: "
+            f"costos {fmt_pesos(costo)}, neto <b>{fmt_pesos(neto)}</b>, TNA neta {fmt_pct_ar(_tna_neta(c, neto))}.\n"
+            f"Con /comision estimaba costos {fmt_pesos(est['costos'])}.")
+
+
+def es_actualizacion(args):
+    return (len(args) >= 2 and args[0].lstrip("#").isdigit() and len(args[0].lstrip("#")) <= 3
+            and (args[1].lower().rstrip(":") in _CLAVES_REAL or args[1].lower() in ("estimado", "estimar")))
+
+
+def _tna_neta(c, neto):
+    return neto / c["monto"] * 365 / c["dias"] * 100
 
 
 # ── Guardado ─────────────────────────────────────
@@ -244,8 +351,12 @@ def analizar(c, rows, cfg, hoy, diarios=None):
     diarios = diarios if diarios is not None else {}
     term = plazo_byma(c["dias"])
     fin = date.fromisoformat(c["fecha"]) + timedelta(days=c["dias"])
+    neto, costo, real = neto_y_costo(c, cfg)
     out = {
-        "neto": calculadora.ganancia(c["monto"], c["tna"], c["dias"], cfg)["neto"],
+        "neto": neto,
+        "costo": costo,
+        "real": real,
+        "tna_neta": _tna_neta(c, neto),
         "vence": fin,
         "vencida": fin <= hoy,
         "term": term,
@@ -288,6 +399,14 @@ def _corta(c):
     return f"{_dm(c['fecha'])}, {fmt_pesos(c['monto'])} a {c['dias']}D al {fmt_pct_ar(c['tna'])}"
 
 
+def _origen_costo(a, cfg):
+    if a["real"]:
+        return (f"con lo que cobró tu bróker (costos {fmt_pesos(a['costo'])}, "
+                f"TNA neta {fmt_pct_ar(a['tna_neta'])}).")
+    return (f"estimado con comisión {fmt_pct_ar(cfg['comision_anual'])} anual "
+            f"(costos {fmt_pesos(a['costo'])}).")
+
+
 def _linea_mercado(c, a, hoy):
     if not a["term"]:
         return "     no sigo ese plazo en BYMA (sigo 1, 7 y 30 días)"
@@ -314,8 +433,7 @@ def format_alta(c, rows, cfg, hoy):
     estado = "vencida" if a["vencida"] else "vence"
     lines = [
         f"Anoté tu caución #{c['id']}: {_corta(c)}.",
-        f"Ganás <b>{fmt_pesos(a['neto'])}</b> neto ({estado} el {_dm(a['vence'])}), "
-        f"con comisión {fmt_pct_ar(cfg['comision_anual'])} anual.",
+        f"Ganás <b>{fmt_pesos(a['neto'])}</b> neto ({estado} el {_dm(a['vence'])}), " + _origen_costo(a, cfg),
     ]
     if a["byma"] is not None:
         parcial = " hasta ahora" if c["fecha"] == hoy.isoformat() else ""
@@ -324,7 +442,8 @@ def format_alta(c, rows, cfg, hoy):
         pts = f"{abs(a['dif_pts']):.2f}".replace(".", ",")
         lines += ["", f"BYMA {a['term']} del {_dm(c['fecha'])}{parcial}: promedio {fmt_pct_ar(a['byma'])} "
                       f"({a['lecturas']} lecturas). Tu tasa está {pts} puntos {lado}: "
-                      f"{fmt_pesos(abs(a['dif_pesos']))} {signo} que al promedio."]
+                      f"{fmt_pesos(abs(a['dif_pesos']))} {signo} que al promedio"
+                      + (" con los costos de /comision." if a["real"] else ".")]
     elif a["term"]:
         lines += ["", f"No tengo lecturas de BYMA {a['term']} del {_dm(c['fecha'])} para comparar."]
     else:
@@ -332,6 +451,9 @@ def format_alta(c, rows, cfg, hoy):
     ren = _linea_renovar(a)
     if ren:
         lines.append("R" + ren.strip()[1:])
+    if not a["real"]:
+        lines += ["", f"Cuando tengas la boleta, cargá lo que te cobró el bróker: "
+                      f"/caucion {c['id']} costo 120 o /caucion {c['id']} neto 590"]
     lines += ["", f"Ver todas: /cauciones · Borrarla: /caucion borrar {c['id']}"]
     return "\n".join(lines)
 
@@ -355,7 +477,8 @@ def format_lista(mias, rows, cfg, hoy):
             comparadas += 1
         if i < LISTA_MAX:
             estado = "vencida" if a["vencida"] else f"vence {_dm(a['vence'])}"
-            detalle.append(f"<b>#{c['id']}</b> {_corta(c)} → {fmt_pesos(a['neto'])} neto ({estado})")
+            marca = "" if a["real"] else " est."
+            detalle.append(f"<b>#{c['id']}</b> {_corta(c)} → {fmt_pesos(a['neto'])} neto{marca} ({estado})")
             detalle.append(_linea_mercado(c, a, hoy))
             ren = _linea_renovar(a)
             if ren:
@@ -370,6 +493,10 @@ def format_lista(mias, rows, cfg, hoy):
     lines += [""] + detalle
     if len(mias) > LISTA_MAX:
         lines.append(f"… y {len(mias) - LISTA_MAX} más viejas (cuentan en los totales).")
+    estimadas = sum(1 for c in mias if c.get("neto_real") is None and c.get("costo_real") is None)
+    if estimadas:
+        lines += ["", f"«est.»: costo estimado con /comision ({estimadas} de {len(mias)}). "
+                      "Cargá lo que te cobró el bróker con /caucion N costo 120 o /caucion N neto 590."]
     lines += ["", calculadora.describir_costos(cfg),
               "El promedio de BYMA es el del mercado; la tasa del bróker para colocar suele quedar un poco abajo.",
               "Borrar: /caucion borrar N"]
@@ -390,7 +517,8 @@ def para_resumen(mias, rows, cfg, hoy):
             continue
         a = analizar(c, rows, cfg, hoy, diarios)
         estado = "vence hoy" if fin == hoy else f"vence {_dm(fin)}"
-        lines.append(f"<b>#{c['id']}</b> {_corta(c)} → {fmt_pesos(a['neto'])} neto ({estado})")
+        marca = "" if a["real"] else " est."
+        lines.append(f"<b>#{c['id']}</b> {_corta(c)} → {fmt_pesos(a['neto'])} neto{marca} ({estado})")
         if c["fecha"] == hoy_iso:
             lines.append(_linea_mercado(c, a, hoy).replace(" (hasta ahora)", ""))
         ren = _linea_renovar(a)

@@ -1218,6 +1218,8 @@ def process_commands(state, users, obs, band_1d, rows, cmp, now_iso=None, observ
             return mis_cauciones.borrar(state, chat_id, args[1:])
         if args[0].lower() in ("lista", "todas", "ver"):
             return h_cauciones([], chat_id=chat_id)
+        if mis_cauciones.es_actualizacion(args):
+            return mis_cauciones.actualizar(state, chat_id, args, costos(chat_id))
         registro, err = mis_cauciones.parse(args, hoy, calculadora.monto_de_usuario(state, chat_id, users))
         if err:
             return err + "\n\n" + mis_cauciones.USO
