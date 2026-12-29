@@ -155,6 +155,8 @@ Three policies run side by side on each term. A term with a fixed threshold opts
 | `/calcular` · `/calcular 1.000.000` · `/calcular 2,5M 7D` | Net gain in pesos per term after broker fee, BYMA fees and VAT, plus the 30-day result when rolling the position |
 | `/monto` · `/monto 50.000.000` · `/monto borrar` | Save your amount for `/calcular` and `/comparar` (stored per chat in the encrypted state) |
 | `/comision` · `/comision bullmarket` · `/comision 1,5` · `/comision iol` · `/comision lista` · `/comision reset` | Set a fee profile per chat in encrypted state for `/calcular` and `/comparar` |
+| `/caucion 1.000.000 1D 23,1` · `/caucion 2M 7D 24,5 22/12` · `/caucion 1D 23,1 costo 120` · `/caucion 3 neto 590` · `/caucion 3 estimado` · `/caucion borrar 3` | Log a caución you placed with your broker (amount, term, TNA; today by default, or a dd/mm date; the amount from `/monto` if omitted). Optionally add what the broker actually charged (`costo`, in pesos) or the net it credited (`neto`, the gain or the total credited), when logging it or later from the broker's slip; otherwise the net gain is estimated with your `/comision` fee. The reply compares it with BYMA's average for that day and term and shows the net gain. Stored per chat in the encrypted state only |
+| `/cauciones` · `/cauciones borrar todas si` | Your logged cauciones: net gain collected and pending, the difference against BYMA's daily average, and for terms over 4 days already matured, what rolling 1D at each day's average would have paid. Cauciones placed or maturing today are added to the pre-close summary |
 | `/comparar` | Every option ranked by 30-day return: caución (net), time deposits, wallets, top money market funds, with projected returns against inflation, not an execution quote |
 | `/senales` | Traffic-light signals for today (🟢 act · 🟡 no rush · 🔴 careful): whether 7D/30D pays more than rolling 1D net of fees, whether the 7D-1D spread is high or low for the last 60 days, the 1D trend over the last 5 sessions, and 1D against the best wallet and the average time deposit. Also added to the band alert and the pre-close summary |
 | `/dolar` · `/dolar salto 1,5` | Official, MEP, CCL and blue quotes with the gap to the official rate; change the jump alert threshold |
@@ -180,9 +182,9 @@ Commands are handled by **polling** on each scheduled run, so replies wait for t
 
 ## Security and privacy
 
-- **Authenticated encryption at rest.** `data/state.enc` holds sent alerts, thresholds, sensitivity, feedback and the Telegram update cursor. The key is derived from `PSA_STATE_KEY` with **scrypt** (n = 2¹⁵, r = 8, p = 1) and a new random salt on every save, then sealed with **Fernet** (AES-128-CBC + HMAC-SHA256).
+- **Authenticated encryption at rest.** `data/state.enc` holds sent alerts, thresholds, sensitivity, feedback, per-chat amounts, fees and logged cauciones, and the Telegram update cursor. The key is derived from `PSA_STATE_KEY` with **scrypt** (n = 2¹⁵, r = 8, p = 1) and a new random salt on every save, then sealed with **Fernet** (AES-128-CBC + HMAC-SHA256).
 - **Fail closed.** If the secret is missing, the run exits with code 2 before touching any file. If the state cannot be decrypted (wrong key or tampering), it exits with code 3 and **never** replaces it with an empty one.
-- **The public surface is market data only.** User thresholds and feedback are not published unless `PUBLIC_DASHBOARD_THRESHOLDS=1`.
+- **The public surface is market data only.** User thresholds and feedback are not published unless `PUBLIC_DASHBOARD_THRESHOLDS=1`. Cauciones logged with `/caucion` live only in the encrypted state and are never published.
 - **TLS verification is always on.** A custom CA bundle can be supplied with `BYMA_CA_BUNDLE`; verification is never disabled.
 - **Least-privilege CI.** The test workflow has `contents: read` and no secrets. The production workflow only runs on `main`, so a push to a feature branch can never send real messages.
 
@@ -338,6 +340,7 @@ Nothing in the test suite or the simulation calls BYMA, ArgentinaDatos, the BCRA
 ├── resumen.py             # Daily close summary
 ├── comparacion.py         # Time deposits, wallets, money market funds, inflation
 ├── calculadora.py         # Net gain after broker and BYMA fees
+├── mis_cauciones.py       # /caucion and /cauciones: your cauciones against BYMA
 ├── dolar.py               # Dollar quotes and jump alerts
 ├── comandos.py            # Telegram commands (getUpdates)
 ├── agregados.py           # Weekly and monthly aggregates

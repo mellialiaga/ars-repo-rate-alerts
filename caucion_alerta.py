@@ -23,7 +23,7 @@ import logging
 import os
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 import requests
@@ -36,6 +36,7 @@ import comandos
 import comparacion
 import dolar
 import estado
+import mis_cauciones
 import oportunidad
 import resumen
 import senales
@@ -717,8 +718,11 @@ def send_daily_summary(state, users, rows, cmp, today=None, *, bench=None, decis
             return status + "\n\nNo hay referencias de plazo fijo o inflación para comparar."
         cfg = calculadora.config_costos(state, bench.get("brokers_caucion") or [], user.get("chat_id"))
         sen = senales.texto(decision, rows, now_utc(), bench, cfg)
+        mias = mis_cauciones.para_resumen(mis_cauciones.lista(state, user.get("chat_id")),
+                                          rows, cfg, date.fromisoformat(today))
         return (status + "\n\n" + comparacion.format_summary_net(decision, bench, cfg)
                 + ("\n\n" + sen if sen else "")
+                + ("\n\n" + mias if mias else "")
                 + "\n\n<b>Histórico de la rueda</b>\n" + text)
 
     res = broadcast(users, for_user, only=targets)
@@ -1205,6 +1209,32 @@ def process_commands(state, users, obs, band_1d, rows, cmp, now_iso=None, observ
         return with_dashboard(f"{senales.band_tag(band_1d)} 1D {exactas['1D']:.2f}% TNA\n\n{texto}"
                               if band_1d in VALID_BANDS and "1D" in exactas else texto)
 
+    @comandos.con_fecha
+    def h_caucion(args, chat_id=None, enviado=None):
+        hoy = mis_cauciones.fecha_mensaje(enviado) or now_ar().date()
+        if not args or args[0].lower() in ("ayuda", "help"):
+            return mis_cauciones.USO
+        if args[0].lower() in ("borrar", "borra", "eliminar"):
+            return mis_cauciones.borrar(state, chat_id, args[1:])
+        if args[0].lower() in ("lista", "todas", "ver"):
+            return h_cauciones([], chat_id=chat_id)
+        if mis_cauciones.es_actualizacion(args):
+            return mis_cauciones.actualizar(state, chat_id, args, costos(chat_id))
+        registro, err = mis_cauciones.parse(args, hoy, calculadora.monto_de_usuario(state, chat_id, users))
+        if err:
+            return err + "\n\n" + mis_cauciones.USO
+        nuevo, err = mis_cauciones.agregar(state, chat_id, registro, now_iso)
+        if err:
+            return err
+        return mis_cauciones.format_alta(nuevo, rows, costos(chat_id), now_ar().date())
+
+    @comandos.con_chat
+    def h_cauciones(args, chat_id=None):
+        if args and args[0].lower() in ("borrar", "borra", "eliminar"):
+            return mis_cauciones.borrar(state, chat_id, args[1:])
+        return mis_cauciones.format_lista(mis_cauciones.lista(state, chat_id), rows,
+                                          costos(chat_id), now_ar().date())
+
     def h_dolar(args):
         changed, err = dolar.apply_salto(args, state)
         if err:
@@ -1230,6 +1260,11 @@ def process_commands(state, users, obs, band_1d, rows, cmp, now_iso=None, observ
             current_iso=now_iso, observed_terms=observed_terms)),
         "resumen": lambda a: with_dashboard((today_summary_text(rows, None) or "Todavía no hay datos de hoy.") + "\n\nPara comparar con tasas recientes y tu comisión: /comparar."),
         "comparar": h_comparar,
+        "caucion": h_caucion,
+        "caución": h_caucion,
+        "cauciones": h_cauciones,
+        "miscauciones": h_cauciones,
+        "mis_cauciones": h_cauciones,
         "senales": h_senales,
         "señales": h_senales,
         "senal": h_senales,
