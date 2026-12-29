@@ -200,36 +200,75 @@ def handle_updates(updates, allowed_chat_ids, handlers, now=None):
             if chat_id:
                 log.info("Comando ignorado de un chat no autorizado")
             continue
-        cmd, args = parse_command(msg.get("text"))
-        if cmd is None:
+        lineas = command_lines(msg.get("text"))
+        if not lineas:
             continue
-        if cmd == "start":
-            cmd = "ayuda"
-        handler = handlers.get(cmd)
-        if handler is None:
-            text = f"No conozco /{cmd}.\n\n{HELP_TEXT}"
-        elif getattr(handler, "con_fecha", False):
-            # Comandos que necesitan cuándo se mandó el mensaje (/caucion).
-            sent_at = msg.get("date")
-            enviado = (datetime.fromtimestamp(sent_at, timezone.utc)
-                       if isinstance(sent_at, (int, float)) else None)
-            text = handler(args, chat_id=chat_id, enviado=enviado)
-        elif getattr(handler, "con_chat", False):
-            # Comandos con datos por persona (/monto, /calcular, /comparar).
-            text = handler(args, chat_id=chat_id)
-        else:
-            text = handler(args)
+        sent_at = msg.get("date")
+        enviado = (datetime.fromtimestamp(sent_at, timezone.utc)
+                   if isinstance(sent_at, (int, float)) else None)
+        lote = len(lineas) > 1
+        textos = [run_command(linea, handlers, chat_id, enviado, lote) for linea in lineas]
 
         # Si el mensaje tiene más de 15 minutos, se aclara a qué hora llegó.
-        sent = msg.get("date")
-        if isinstance(sent, (int, float)):
-            age_min = (now - datetime.fromtimestamp(sent, timezone.utc)).total_seconds() / 60
+        prefijo = ""
+        if enviado is not None:
+            age_min = (now - enviado).total_seconds() / 60
             if age_min > 15:
-                hora = to_ar(datetime.fromtimestamp(sent, timezone.utc)).strftime("%d/%m %H:%M")
-                text = f"<i>Sobre tu mensaje del {hora}:</i>\n{text}"
-        replies.append((chat_id, text))
+                hora = to_ar(enviado).strftime("%d/%m %H:%M")
+                prefijo = f"<i>Sobre tu mensaje del {hora}:</i>\n"
+        for chunk in join_replies(textos, "\n" if lote else "\n\n"):
+            replies.append((chat_id, prefijo + chunk))
 
     return replies, next_offset
+
+
+MAX_LINEAS = 20
+MAX_CHARS = 3500  # Telegram corta en 4096
+
+
+def command_lines(text):
+    """
+    Un mensaje con dos o más líneas que empiezan con / se toma como varios
+    comandos (por ejemplo, seis /caucion pegadas juntas). Si no, el mensaje
+    entero es un solo comando, como siempre.
+    """
+    text = (text or "").strip()
+    if not text.startswith("/"):
+        return []
+    lineas = [l.strip() for l in text.splitlines() if l.strip().startswith("/")]
+    if len(lineas) >= 2:
+        return lineas[:MAX_LINEAS]
+    return [text]
+
+
+def run_command(text, handlers, chat_id, enviado=None, lote=False):
+    cmd, args = parse_command(text)
+    if cmd == "start":
+        cmd = "ayuda"
+    handler = handlers.get(cmd)
+    if handler is None:
+        return f"No conozco /{cmd}.\n\n{HELP_TEXT}"
+    if getattr(handler, "con_fecha", False):
+        # Comandos que necesitan cuándo se mandó el mensaje (/caucion).
+        # En lote (varias líneas) la respuesta es corta.
+        return handler(args, chat_id=chat_id, enviado=enviado, lote=lote)
+    if getattr(handler, "con_chat", False):
+        # Comandos con datos por persona (/monto, /calcular, /comparar).
+        return handler(args, chat_id=chat_id)
+    return handler(args)
+
+
+def join_replies(textos, sep="\n\n"):
+    """Junta las respuestas de varios comandos en la menor cantidad de mensajes."""
+    out, actual = [], ""
+    for t in textos:
+        if actual and len(actual) + len(t) + len(sep) > MAX_CHARS:
+            out.append(actual)
+            actual = ""
+        actual = f"{actual}{sep}{t}" if actual else t
+    if actual:
+        out.append(actual)
+    return out
 
 
 def con_chat(fn):
