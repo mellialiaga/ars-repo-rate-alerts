@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-29T19:31:06+00:00",
+  "generated_at": "2026-12-29T20:10:22+00:00",
   "quality": "ok",
   "meta": {
     "csv_path": "docs/data/history.csv",
-    "total_rows": 224,
+    "total_rows": 227,
     "pctl_window_days": 60,
     "lookback_days": 180,
     "terms": [
@@ -13,13 +13,13 @@
     ]
   },
   "kpis": {
-    "updated_at": "2026-12-29T19:31:06+00:00",
-    "checked_at": "2026-12-29T19:31:06+00:00",
+    "updated_at": "2026-12-29T20:10:21+00:00",
+    "checked_at": "2026-12-29T20:10:22+00:00",
     "quality": "ok",
     "as_of": {
-      "1D": "2026-12-29T19:31:06+00:00",
-      "7D": "2026-12-29T19:31:06+00:00",
-      "30D": "2026-12-29T19:31:06+00:00"
+      "1D": "2026-12-29T20:10:21+00:00",
+      "7D": "2026-12-29T20:10:21+00:00",
+      "30D": "2026-12-29T20:10:21+00:00"
     },
     "observed_terms": {},
     "source": "BYMA",
@@ -28,19 +28,19 @@
       "7D",
       "30D"
     ],
-    "last_1d": 25.0297,
-    "last_7d": 25.4297,
-    "spread_7d_1d": 0.4,
+    "last_1d": 25.0248,
+    "last_7d": 25.4152,
+    "spread_7d_1d": 0.39,
     "band_1d": "EXCELENTE",
-    "n_1d_60d": 72,
-    "last_30d": 26.4066
+    "n_1d_60d": 73,
+    "last_30d": 26.3934
   },
   "pctls": {
     "1D": {
-      "p40": 22.7752,
-      "p60": 23.6505,
-      "p75": 23.9588,
-      "n": 72
+      "p40": 22.7789,
+      "p60": 23.6658,
+      "p75": 23.9788,
+      "n": 73
     }
   },
   "data": {
@@ -333,6 +333,10 @@
         {
           "t": "2026-12-29T19:31:06+00:00",
           "v": 25.0297
+        },
+        {
+          "t": "2026-12-29T20:10:21+00:00",
+          "v": 25.0248
         }
       ],
       "7D": [
@@ -623,6 +627,10 @@
         {
           "t": "2026-12-29T19:31:06+00:00",
           "v": 25.4297
+        },
+        {
+          "t": "2026-12-29T20:10:21+00:00",
+          "v": 25.4152
         }
       ],
       "30D": [
@@ -945,6 +953,10 @@
         {
           "t": "2026-12-29T19:31:06+00:00",
           "v": 26.4066
+        },
+        {
+          "t": "2026-12-29T20:10:21+00:00",
+          "v": 26.3934
         }
       ],
       "spread_7d_1d": [
@@ -1199,15 +1211,19 @@
         {
           "t": "2026-12-29T19:31:06+00:00",
           "v": 0.4
+        },
+        {
+          "t": "2026-12-29T20:10:21+00:00",
+          "v": 0.39
         }
       ]
     },
     "last": {
-      "1D": 25.0297,
-      "7D": 25.4297,
-      "30D": 26.4066,
-      "spread_7d_1d": 0.4,
-      "updated_at": "2026-12-29T19:31:06+00:00",
+      "1D": 25.0248,
+      "7D": 25.4152,
+      "30D": 26.3934,
+      "spread_7d_1d": 0.39,
+      "updated_at": "2026-12-29T20:10:21+00:00",
       "source": "BYMA"
     }
   },
@@ -1235,11 +1251,11 @@
         {
           "period": "2026-S53",
           "start": "2026-12-28",
-          "avg": 24.68,
+          "avg": 24.7,
           "min": 23.73,
           "max": 25.62,
-          "close": 25.03,
-          "n": 15
+          "close": 25.02,
+          "n": 16
         }
       ],
       "7D": [
@@ -1264,11 +1280,11 @@
         {
           "period": "2026-S53",
           "start": "2026-12-28",
-          "avg": 24.84,
+          "avg": 24.88,
           "min": 23.9,
           "max": 25.66,
-          "close": 25.43,
-          "n": 15
+          "close": 25.42,
+          "n": 16
         }
       ],
       "30D": [
@@ -1293,11 +1309,11 @@
         {
           "period": "2026-S53",
           "start": "2026-12-28",
-          "avg": 25.89,
+          "avg": 25.92,
           "min": 25.21,
           "max": 26.62,
-          "close": 26.41,
-          "n": 15
+          "close": 26.39,
+          "n": 16
         }
       ]
     },
@@ -1306,72 +1322,38 @@
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 23.35,
+          "avg": 23.38,
           "min": 22.01,
           "max": 25.62,
-          "close": 25.03,
-          "n": 72
+          "close": 25.02,
+          "n": 73
         }
       ],
       "7D": [
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 23.88,
+          "avg": 23.9,
           "min": 22.67,
           "max": 25.66,
-          "close": 25.43,
-          "n": 72
+          "close": 25.42,
+          "n": 73
         }
       ],
       "30D": [
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 25.15,
+          "avg": 25.16,
           "min": 22.31,
           "max": 26.62,
-          "close": 26.41,
-          "n": 80
+          "close": 26.39,
+          "n": 81
         }
       ]
     }
   },
-  "comparison": {
-    "plazo_fijo_tna": 21.93,
-    "plazo_fijo_fuente": "BCRA",
-    "plazo_fijo_fecha": "2026-12-24",
-    "badlar_tna": 22.625,
-    "badlar_fecha": "2026-12-24",
-    "plazo_fijo_30d": 1.8,
-    "plazo_fijo_max": 24.25,
-    "plazo_fijo_max_entidad": "BANCO DE COMERCIO S.A.",
-    "inflacion_mensual": 1.5,
-    "inflacion_fecha": "2026-11-30",
-    "rows": [
-      {
-        "term": "1D",
-        "tna": 25.0297,
-        "rend_30d": 2.08,
-        "vs_pf": 0.28,
-        "real": 0.57
-      },
-      {
-        "term": "7D",
-        "tna": 25.4297,
-        "rend_30d": 2.11,
-        "vs_pf": 0.3,
-        "real": 0.6
-      },
-      {
-        "term": "30D",
-        "tna": 26.4066,
-        "rend_30d": 2.17,
-        "vs_pf": 0.37,
-        "real": 0.66
-      }
-    ]
-  },
+  "comparison": null,
   "events": {
     "band_changes_1d": [
       {
@@ -1421,33 +1403,33 @@
   "adaptive": {
     "bands": {
       "1D": {
-        "mean": 23.0,
-        "low": 21.37,
-        "high": 24.63,
+        "mean": 22.93,
+        "low": 21.34,
+        "high": 24.51,
         "k": 2.0,
-        "n": 25
+        "n": 17
       },
       "7D": {
-        "mean": 23.7,
-        "low": 22.59,
-        "high": 24.81,
+        "mean": 23.76,
+        "low": 22.65,
+        "high": 24.87,
         "k": 2.0,
-        "n": 24
+        "n": 17
       },
       "30D": {
-        "mean": 25.2,
-        "low": 24.57,
-        "high": 25.83,
+        "mean": 25.22,
+        "low": 24.65,
+        "high": 25.78,
         "k": 2.0,
-        "n": 29
+        "n": 20
       }
     },
     "window_days": 28,
-    "hour": 16
+    "hour": 17
   },
   "senales": {
-    "vigente": true,
-    "as_of": "2026-12-29T19:31:06+00:00",
+    "vigente": false,
+    "as_of": "2026-12-29T20:10:21+00:00",
     "items": [
       {
         "color": "🟢",
@@ -1458,13 +1440,13 @@
       {
         "color": "🟡",
         "etiqueta": "SPREAD NORMAL",
-        "texto": "Spread +0,40: dentro de lo habitual (mediana 60 días +0,36). Ir a 7D paga el premio de siempre.",
+        "texto": "Spread +0,39: dentro de lo habitual (mediana 60 días +0,37). Ir a 7D paga el premio de siempre.",
         "nivel": "amarillo"
       },
       {
         "color": "🟢",
         "etiqueta": "1D EN SUBA",
-        "texto": "25,03 hoy contra 22,49 de promedio en las últimas 5 ruedas (+2,54 pts, 2 ruedas seguidas). Renovar a 1D aprovecha la suba día a día.",
+        "texto": "25,02 hoy contra 22,49 de promedio en las últimas 5 ruedas (+2,53 pts, 2 ruedas seguidas). Renovar a 1D aprovecha la suba día a día.",
         "nivel": "verde"
       },
       {
