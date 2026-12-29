@@ -43,7 +43,8 @@ USO = (
     "/caucion 3 costo 120 – lo que te cobró el bróker en pesos (o /caucion 3 neto 590, "
     "lo que ganaste; también va al final del alta: ... 23,1 costo 120)\n"
     "/cauciones – tus cauciones contra el promedio de BYMA\n"
-    "/caucion borrar 3 – borra la #3 (o /caucion borrar ultima)\n\n"
+    "/caucion borrar 3 – borra la #3 (o /caucion borrar ultima)\n"
+    "Podés pegar varias en un mismo mensaje, una /caucion por línea.\n\n"
     "Las anoto en la próxima corrida (cada 10 min, lun a vie de 11 a 17 hs). "
     "Telegram guarda los mensajes 24 horas: si me escribís un viernes a la "
     "noche, mandámela el lunes con la fecha."
@@ -456,6 +457,16 @@ def format_alta(c, rows, cfg, hoy):
                       f"/caucion {c['id']} costo 120 o /caucion {c['id']} neto 590"]
     lines += ["", f"Ver todas: /cauciones · Borrarla: /caucion borrar {c['id']}"]
     return "\n".join(lines)
+
+
+def format_alta_corta(c, rows, cfg, hoy):
+    """Una línea por caución cuando llegan varias en un mismo mensaje."""
+    a = analizar(c, rows, cfg, hoy)
+    origen = "boleta" if a["real"] else "est."
+    linea = f"Anoté la <b>#{c['id']}</b>: {_corta(c)} → {fmt_pesos(a['neto'])} neto ({origen})"
+    if a["byma"] is not None:
+        linea += f" · BYMA {a['term']} {fmt_pct_ar(a['byma'])} ({_pts(a['dif_pts'])})"
+    return linea
 
 
 def format_lista(mias, rows, cfg, hoy):

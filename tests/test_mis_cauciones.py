@@ -51,6 +51,20 @@ class ParseTests(unittest.TestCase):
         self.assertIn("% anual", mc.parse(["1000000", "1D", "250"], HOY)[1])
 
 
+class LineasTests(unittest.TestCase):
+    def test_un_comando_de_varias_lineas_sigue_siendo_uno(self):
+        import comandos
+        self.assertEqual(comandos.command_lines("/umbral\n1D 30"), ["/umbral\n1D 30"])
+        self.assertEqual(comandos.command_lines("/tasa\n/resumen"), ["/tasa", "/resumen"])
+        self.assertEqual(comandos.command_lines("hola"), [])
+
+    def test_respuestas_largas_se_parten(self):
+        import comandos
+        partes = comandos.join_replies(["x" * 2000, "y" * 2000, "z" * 10])
+        self.assertEqual(len(partes), 2)
+        self.assertTrue(all(len(p) <= comandos.MAX_CHARS for p in partes))
+
+
 class GuardadoTests(unittest.TestCase):
     def test_agregar_numera_por_chat_y_borrar(self):
         state = {}
@@ -157,6 +171,30 @@ class ComandoTests(unittest.TestCase):
         self.assertIn("Tus cauciones</b> (1)", textos[2])
         self.assertEqual(mias[0]["costo_real"], 100)
         self.assertIn("cobró tu bróker", textos[3])
+
+    def test_varias_cauciones_en_un_mensaje(self):
+        lote = "\n".join([
+            "/caucion 1.000.000 7D 22 10/04 neto 1.004.000",
+            "/caucion 1.004.000 3D 20 17/04 neto 1.005.500",
+            "",
+            "/caucion 1.005.500 1D 20 20/04 neto 1.006.000",
+        ])
+        state = {}
+        textos = self.correr(state, [(101, lote, self.now)], [])
+        mias = state["cauciones_por_chat"]["101"]
+        self.assertEqual([c["id"] for c in mias], [1, 2, 3])
+        self.assertEqual([c["fecha"] for c in mias], ["2026-04-10", "2026-04-17", "2026-04-20"])
+        self.assertAlmostEqual(mias[0]["neto_real"], 4_000)
+        self.assertAlmostEqual(mias[1]["neto_real"], 1_500)
+        self.assertEqual(len(textos), 1)
+        self.assertEqual(textos[0].count("Anoté la"), 3)
+        self.assertIn("(boleta)", textos[0])
+
+    def test_una_linea_con_error_no_frena_las_demas(self):
+        state = {}
+        textos = self.correr(state, [(101, "/caucion 1.000.000 23\n/caucion 1.000.000 1D 23", self.now)], [])
+        self.assertEqual(len(mc.lista(state, 101)), 1)
+        self.assertIn("Falta el plazo", textos[0])
 
     def test_caucion_sin_argumentos_explica_y_avisa_la_demora(self):
         textos = self.correr({}, [(101, "/caucion", self.now)], [])

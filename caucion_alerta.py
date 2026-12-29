@@ -1210,7 +1210,7 @@ def process_commands(state, users, obs, band_1d, rows, cmp, now_iso=None, observ
                               if band_1d in VALID_BANDS and "1D" in exactas else texto)
 
     @comandos.con_fecha
-    def h_caucion(args, chat_id=None, enviado=None):
+    def h_caucion(args, chat_id=None, enviado=None, lote=False):
         hoy = mis_cauciones.fecha_mensaje(enviado) or now_ar().date()
         if not args or args[0].lower() in ("ayuda", "help"):
             return mis_cauciones.USO
@@ -1226,6 +1226,8 @@ def process_commands(state, users, obs, band_1d, rows, cmp, now_iso=None, observ
         nuevo, err = mis_cauciones.agregar(state, chat_id, registro, now_iso)
         if err:
             return err
+        if lote:
+            return mis_cauciones.format_alta_corta(nuevo, rows, costos(chat_id), now_ar().date())
         return mis_cauciones.format_alta(nuevo, rows, costos(chat_id), now_ar().date())
 
     @comandos.con_chat
