@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-30T19:10:20+00:00",
+  "generated_at": "2026-12-30T20:10:20+00:00",
   "quality": "partial",
   "meta": {
     "csv_path": "docs/data/history.csv",
-    "total_rows": 245,
+    "total_rows": 247,
     "pctl_window_days": 60,
     "lookback_days": 180,
     "terms": [
@@ -13,13 +13,13 @@
     ]
   },
   "kpis": {
-    "updated_at": "2026-12-30T19:10:20+00:00",
-    "checked_at": "2026-12-30T19:10:20+00:00",
+    "updated_at": "2026-12-30T20:10:20+00:00",
+    "checked_at": "2026-12-30T20:10:20+00:00",
     "quality": "partial",
     "as_of": {
       "1D": "2026-12-29T21:10:23+00:00",
-      "7D": "2026-12-30T19:10:20+00:00",
-      "30D": "2026-12-30T19:10:20+00:00"
+      "7D": "2026-12-30T20:10:20+00:00",
+      "30D": "2026-12-30T20:10:20+00:00"
     },
     "observed_terms": {},
     "source": "BYMA",
@@ -29,11 +29,11 @@
       "30D"
     ],
     "last_1d": null,
-    "last_7d": 26.0042,
+    "last_7d": 25.9368,
     "spread_7d_1d": null,
     "band_1d": "N/A",
     "n_1d_60d": 75,
-    "last_30d": 26.7355
+    "last_30d": 26.6796
   },
   "pctls": {
     "1D": {
@@ -671,6 +671,10 @@
         {
           "t": "2026-12-30T19:10:20+00:00",
           "v": 26.0042
+        },
+        {
+          "t": "2026-12-30T20:10:20+00:00",
+          "v": 25.9368
         }
       ],
       "30D": [
@@ -1029,6 +1033,10 @@
         {
           "t": "2026-12-30T19:10:20+00:00",
           "v": 26.7355
+        },
+        {
+          "t": "2026-12-30T20:10:20+00:00",
+          "v": 26.6796
         }
       ],
       "spread_7d_1d": [
@@ -1300,10 +1308,10 @@
     },
     "last": {
       "1D": 25.0499,
-      "7D": 26.0042,
-      "30D": 26.7355,
-      "spread_7d_1d": 0.95,
-      "updated_at": "2026-12-30T19:10:20+00:00",
+      "7D": 25.9368,
+      "30D": 26.6796,
+      "spread_7d_1d": 0.89,
+      "updated_at": "2026-12-30T20:10:20+00:00",
       "source": "BYMA"
     }
   },
@@ -1360,11 +1368,11 @@
         {
           "period": "2026-S53",
           "start": "2026-12-28",
-          "avg": 25.18,
+          "avg": 25.21,
           "min": 23.9,
           "max": 26.07,
-          "close": 26.0,
-          "n": 24
+          "close": 25.94,
+          "n": 25
         }
       ],
       "30D": [
@@ -1389,11 +1397,11 @@
         {
           "period": "2026-S53",
           "start": "2026-12-28",
-          "avg": 26.15,
+          "avg": 26.17,
           "min": 25.21,
           "max": 27.16,
-          "close": 26.74,
-          "n": 24
+          "close": 26.68,
+          "n": 25
         }
       ]
     },
@@ -1413,54 +1421,27 @@
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 24.09,
+          "avg": 24.11,
           "min": 22.67,
           "max": 26.07,
-          "close": 26.0,
-          "n": 81
+          "close": 25.94,
+          "n": 82
         }
       ],
       "30D": [
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 25.29,
+          "avg": 25.31,
           "min": 22.31,
           "max": 27.16,
-          "close": 26.74,
-          "n": 89
+          "close": 26.68,
+          "n": 90
         }
       ]
     }
   },
-  "comparison": {
-    "plazo_fijo_tna": 21.69,
-    "plazo_fijo_fuente": "BCRA",
-    "plazo_fijo_fecha": "2026-12-28",
-    "badlar_tna": 23.0,
-    "badlar_fecha": "2026-12-28",
-    "plazo_fijo_30d": 1.78,
-    "plazo_fijo_max": 24.25,
-    "plazo_fijo_max_entidad": "BANCO DE COMERCIO S.A.",
-    "inflacion_mensual": 1.5,
-    "inflacion_fecha": "2026-11-30",
-    "rows": [
-      {
-        "term": "7D",
-        "tna": 26.0042,
-        "rend_30d": 2.15,
-        "vs_pf": 0.37,
-        "real": 0.65
-      },
-      {
-        "term": "30D",
-        "tna": 26.7355,
-        "rend_30d": 2.2,
-        "vs_pf": 0.41,
-        "real": 0.69
-      }
-    ]
-  },
+  "comparison": null,
   "events": {
     "band_changes_1d": [
       {
@@ -1510,33 +1491,33 @@
   "adaptive": {
     "bands": {
       "1D": {
-        "mean": 23.34,
-        "low": 21.19,
-        "high": 25.5,
+        "mean": 23.41,
+        "low": 21.13,
+        "high": 25.69,
         "k": 2.0,
-        "n": 30
+        "n": 22
       },
       "7D": {
-        "mean": 24.0,
-        "low": 22.33,
-        "high": 25.66,
+        "mean": 24.14,
+        "low": 22.41,
+        "high": 25.86,
         "k": 2.0,
-        "n": 29
+        "n": 22
       },
       "30D": {
-        "mean": 25.38,
-        "low": 24.33,
-        "high": 26.42,
+        "mean": 25.45,
+        "low": 24.36,
+        "high": 26.54,
         "k": 2.0,
-        "n": 34
+        "n": 25
       }
     },
     "window_days": 28,
-    "hour": 16
+    "hour": 17
   },
   "senales": {
-    "vigente": true,
-    "as_of": "2026-12-30T19:10:20+00:00",
+    "vigente": false,
+    "as_of": "2026-12-30T20:10:20+00:00",
     "items": [],
     "comision_anual": 1.0,
     "aviso": "Señales orientativas con datos pasados y costos estimados. No son recomendación de inversión."
