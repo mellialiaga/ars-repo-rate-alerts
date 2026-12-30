@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-29T21:10:23+00:00",
-  "quality": "ok",
+  "generated_at": "2026-12-30T14:10:23+00:00",
+  "quality": "partial",
   "meta": {
     "csv_path": "docs/data/history.csv",
-    "total_rows": 233,
+    "total_rows": 235,
     "pctl_window_days": 60,
     "lookback_days": 180,
     "terms": [
@@ -13,13 +13,13 @@
     ]
   },
   "kpis": {
-    "updated_at": "2026-12-29T21:10:23+00:00",
-    "checked_at": "2026-12-29T21:10:23+00:00",
-    "quality": "ok",
+    "updated_at": "2026-12-30T14:10:19+00:00",
+    "checked_at": "2026-12-30T14:10:23+00:00",
+    "quality": "partial",
     "as_of": {
       "1D": "2026-12-29T21:10:23+00:00",
-      "7D": "2026-12-29T21:10:23+00:00",
-      "30D": "2026-12-29T21:10:23+00:00"
+      "7D": "2026-12-30T14:10:19+00:00",
+      "30D": "2026-12-30T14:10:19+00:00"
     },
     "observed_terms": {},
     "source": "BYMA",
@@ -28,12 +28,12 @@
       "7D",
       "30D"
     ],
-    "last_1d": 25.0499,
-    "last_7d": 25.4128,
-    "spread_7d_1d": 0.36,
-    "band_1d": "EXCELENTE",
+    "last_1d": null,
+    "last_7d": 25.418,
+    "spread_7d_1d": null,
+    "band_1d": "N/A",
     "n_1d_60d": 75,
-    "last_30d": 26.3904
+    "last_30d": 25.6878
   },
   "pctls": {
     "1D": {
@@ -647,6 +647,10 @@
         {
           "t": "2026-12-29T21:10:23+00:00",
           "v": 25.4128
+        },
+        {
+          "t": "2026-12-30T14:10:19+00:00",
+          "v": 25.418
         }
       ],
       "30D": [
@@ -981,6 +985,10 @@
         {
           "t": "2026-12-29T21:10:23+00:00",
           "v": 26.3904
+        },
+        {
+          "t": "2026-12-30T14:10:19+00:00",
+          "v": 25.6878
         }
       ],
       "spread_7d_1d": [
@@ -1252,10 +1260,10 @@
     },
     "last": {
       "1D": 25.0499,
-      "7D": 25.4128,
-      "30D": 26.3904,
-      "spread_7d_1d": 0.36,
-      "updated_at": "2026-12-29T21:10:23+00:00",
+      "7D": 25.418,
+      "30D": 25.6878,
+      "spread_7d_1d": 0.37,
+      "updated_at": "2026-12-30T14:10:19+00:00",
       "source": "BYMA"
     }
   },
@@ -1312,11 +1320,11 @@
         {
           "period": "2026-S53",
           "start": "2026-12-28",
-          "avg": 24.94,
+          "avg": 24.96,
           "min": 23.9,
           "max": 25.66,
-          "close": 25.41,
-          "n": 18
+          "close": 25.42,
+          "n": 19
         }
       ],
       "30D": [
@@ -1341,11 +1349,11 @@
         {
           "period": "2026-S53",
           "start": "2026-12-28",
-          "avg": 25.98,
+          "avg": 25.96,
           "min": 25.21,
           "max": 26.62,
-          "close": 26.39,
-          "n": 18
+          "close": 25.69,
+          "n": 19
         }
       ]
     },
@@ -1365,27 +1373,54 @@
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 23.94,
+          "avg": 23.96,
           "min": 22.67,
           "max": 25.66,
-          "close": 25.41,
-          "n": 75
+          "close": 25.42,
+          "n": 76
         }
       ],
       "30D": [
         {
           "period": "2026-12",
           "start": "2026-12-01",
-          "avg": 25.19,
+          "avg": 25.2,
           "min": 22.31,
           "max": 26.62,
-          "close": 26.39,
-          "n": 83
+          "close": 25.69,
+          "n": 84
         }
       ]
     }
   },
-  "comparison": null,
+  "comparison": {
+    "plazo_fijo_tna": 21.69,
+    "plazo_fijo_fuente": "BCRA",
+    "plazo_fijo_fecha": "2026-12-28",
+    "badlar_tna": 23.0,
+    "badlar_fecha": "2026-12-28",
+    "plazo_fijo_30d": 1.78,
+    "plazo_fijo_max": 24.25,
+    "plazo_fijo_max_entidad": "BANCO DE COMERCIO S.A.",
+    "inflacion_mensual": 1.5,
+    "inflacion_fecha": "2026-11-30",
+    "rows": [
+      {
+        "term": "7D",
+        "tna": 25.418,
+        "rend_30d": 2.11,
+        "vs_pf": 0.32,
+        "real": 0.6
+      },
+      {
+        "term": "30D",
+        "tna": 25.6878,
+        "rend_30d": 2.11,
+        "vs_pf": 0.33,
+        "real": 0.6
+      }
+    ]
+  },
   "events": {
     "band_changes_1d": [
       {
@@ -1435,56 +1470,34 @@
   "adaptive": {
     "bands": {
       "1D": {
-        "n": 13,
-        "k": 2.0
+        "mean": 23.54,
+        "low": 21.88,
+        "high": 25.2,
+        "k": 2.0,
+        "n": 24
       },
       "7D": {
-        "n": 12,
-        "k": 2.0
+        "mean": 23.92,
+        "low": 22.42,
+        "high": 25.41,
+        "k": 2.0,
+        "n": 23
       },
       "30D": {
-        "n": 14,
-        "k": 2.0
+        "mean": 24.81,
+        "low": 23.36,
+        "high": 26.26,
+        "k": 2.0,
+        "n": 25
       }
     },
     "window_days": 28,
-    "hour": 18
+    "hour": 11
   },
   "senales": {
-    "vigente": false,
-    "as_of": "2026-12-29T21:10:23+00:00",
-    "items": [
-      {
-        "color": "🟢",
-        "etiqueta": "ALARGAR A 30D",
-        "texto": "30D rinde +1,09 pts de TNA neta más que renovar 1D 30 días. A cambio, la plata queda 30 días sin poder sacarla.",
-        "nivel": "verde"
-      },
-      {
-        "color": "🟡",
-        "etiqueta": "SPREAD NORMAL",
-        "texto": "Spread +0,36: dentro de lo habitual (mediana 60 días +0,37). Ir a 7D paga el premio de siempre.",
-        "nivel": "amarillo"
-      },
-      {
-        "color": "🟢",
-        "etiqueta": "1D EN SUBA",
-        "texto": "25,05 hoy contra 22,49 de promedio en las últimas 5 ruedas (+2,56 pts, 2 ruedas seguidas). Renovar a 1D aprovecha la suba día a día.",
-        "nivel": "verde"
-      },
-      {
-        "color": "🟢",
-        "etiqueta": "1D LE GANA A LA BILLETERA",
-        "texto": "1D renovada rinde 1,94 % neto en 30 días; Ualá 1,77 % y Plazo fijo (promedio) 1,80 %. Caucionar paga +0,14 pts más en el mes.",
-        "nivel": "verde"
-      },
-      {
-        "color": "🟢",
-        "etiqueta": "1D LE GANA A BADLAR",
-        "texto": "1D renovada rinde 1,94 % neto en 30 días; un plazo fijo de más de $1 millón a BADLAR 22,62 % TNA da 1,86 % (BCRA, dato 24/12). Caucionar paga +0,08 pts más en el mes y la plata queda libre cada día.",
-        "nivel": "verde"
-      }
-    ],
+    "vigente": true,
+    "as_of": "2026-12-30T14:10:19+00:00",
+    "items": [],
     "comision_anual": 1.0,
     "aviso": "Señales orientativas con datos pasados y costos estimados. No son recomendación de inversión."
   },
@@ -1493,31 +1506,31 @@
     "variables": {
       "badlar": {
         "nombre": "BADLAR bancos privados",
-        "valor": 22.625,
-        "fecha": "2026-12-24",
-        "anterior": 23.25,
-        "fecha_anterior": "2026-12-23"
+        "valor": 23.0,
+        "fecha": "2026-12-28",
+        "anterior": 22.625,
+        "fecha_anterior": "2026-12-24"
       },
       "plazo_fijo_30d": {
         "nombre": "Plazo fijo 30 días (promedio)",
-        "valor": 21.93,
-        "fecha": "2026-12-24",
-        "anterior": 22.44,
-        "fecha_anterior": "2026-12-23"
+        "valor": 21.69,
+        "fecha": "2026-12-28",
+        "anterior": 21.93,
+        "fecha_anterior": "2026-12-24"
       },
       "tamar": {
         "nombre": "TAMAR bancos privados",
-        "valor": 24.5,
-        "fecha": "2026-12-24",
-        "anterior": 24.625,
-        "fecha_anterior": "2026-12-23"
+        "valor": 25.1875,
+        "fecha": "2026-12-28",
+        "anterior": 24.5,
+        "fecha_anterior": "2026-12-24"
       },
       "mayorista": {
         "nombre": "Dólar mayorista (A 3500)",
-        "valor": 1629.996,
-        "fecha": "2026-12-28",
-        "anterior": 1629.9277,
-        "fecha_anterior": "2026-12-24"
+        "valor": 1629.9718,
+        "fecha": "2026-12-29",
+        "anterior": 1629.996,
+        "fecha_anterior": "2026-12-28"
       }
     }
   }
