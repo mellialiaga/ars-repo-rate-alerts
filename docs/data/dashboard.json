@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T16:10:50+00:00",
+  "generated_at": "2026-12-31T17:10:46+00:00",
   "quality": "no_data",
   "meta": {
     "csv_path": "docs/data/history.csv",
@@ -14,7 +14,7 @@
   },
   "kpis": {
     "updated_at": "2026-12-31T01:23:10+00:00",
-    "checked_at": "2026-12-31T16:10:50+00:00",
+    "checked_at": "2026-12-31T17:10:46+00:00",
     "quality": "no_data",
     "as_of": {
       "1D": "2026-12-29T21:10:23+00:00",
@@ -1507,29 +1507,29 @@
   "adaptive": {
     "bands": {
       "1D": {
-        "mean": 23.6,
-        "low": 21.68,
-        "high": 25.52,
+        "mean": 23.53,
+        "low": 21.52,
+        "high": 25.54,
         "k": 2.0,
-        "n": 24
+        "n": 23
       },
       "7D": {
-        "mean": 24.06,
-        "low": 22.05,
-        "high": 26.08,
+        "mean": 24.09,
+        "low": 22.03,
+        "high": 26.14,
         "k": 2.0,
-        "n": 29
+        "n": 27
       },
       "30D": {
-        "mean": 25.36,
-        "low": 23.86,
-        "high": 26.85,
+        "mean": 25.44,
+        "low": 23.98,
+        "high": 26.9,
         "k": 2.0,
-        "n": 30
+        "n": 29
       }
     },
     "window_days": 28,
-    "hour": 13
+    "hour": 14
   },
   "senales": {
     "vigente": false,
