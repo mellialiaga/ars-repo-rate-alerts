@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light dark;
+  --fondo: #f7f7f5;
+  --texto: #1d1d1b;
+  --suave: #6b6b66;
+  --borde: #dcdcd6;
+  --tarjeta: #ffffff;
+  --acento: #1f6feb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #121212;
+    --texto: #ececec;
+    --suave: #a0a0a0;
+    --borde: #2e2e2e;
+    --tarjeta: #1b1b1b;
+    --acento: #58a6ff;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 720px;
+  padding: 24px 16px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+h1 { margin: 0; }
+.sub, .pie, figcaption, footer { color: var(--suave); }
+button {
+  font: inherit;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--acento);
+  color: #fff;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+button.secundario { background: transparent; color: var(--texto); border: 1px solid var(--borde); }
+.aviso { padding: 12px; border: 1px solid var(--borde); border-radius: 8px; }
+.barra { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.plan { padding: 2px 10px; border-radius: 999px; border: 1px solid var(--borde); }
+.plan[data-plan="pro"] { border-color: var(--acento); color: var(--acento); }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
+.tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 16px; }
+.tarjeta h3 { margin: 0; font-size: 0.95rem; font-weight: 500; }
+.valor { font-size: 1.8rem; margin: 6px 0; font-variant-numeric: tabular-nums; }
+.bloqueada .valor { color: var(--suave); }
+figure { margin: 0; }
+#grafico { width: 100%; height: auto; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; }
+.linea { fill: none; stroke: var(--acento); stroke-width: 2; }
+.pro { margin-top: 16px; padding: 16px; border: 1px solid var(--acento); border-radius: 12px; }

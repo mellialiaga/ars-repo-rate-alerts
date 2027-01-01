@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' https://esm.sh; connect-src 'self' https://*.supabase.co https://esm.sh; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>CauciónAR · Prototipo freemium</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>CauciónAR</h1>
+    <p class="sub">Tasas de caución en pesos, con aviso cuando conviene.</p>
+  </header>
+
+  <main>
+    <p id="aviso" class="aviso" role="status" hidden></p>
+
+    <section id="fuera" hidden>
+      <h2>Entrá con tu cuenta de Google</h2>
+      <p>El plan Gratis incluye la caución a 1 y 7 días de los últimos 30 días.</p>
+      <button id="entrar" type="button">Entrar con Google</button>
+    </section>
+
+    <section id="dentro" hidden>
+      <div class="barra">
+        <span id="usuario"></span>
+        <span id="plan" class="plan"></span>
+        <button id="salir" type="button" class="secundario">Salir</button>
+      </div>
+
+      <div id="tarjetas" class="tarjetas"></div>
+
+      <figure>
+        <svg id="grafico" viewBox="0 0 600 160" role="img" aria-label="Evolución de la caución a 1 día"></svg>
+        <figcaption>Caución 1D · <span id="rango"></span></figcaption>
+      </figure>
+
+      <aside id="pasar-a-pro" class="pro" hidden>
+        <h2>Plan Pro</h2>
+        <ul>
+          <li>Caución a 30 días e histórico completo</li>
+          <li>Alertas propias: te avisamos cuando la tasa pasa tu umbral</li>
+          <li>Señales con semáforo y descarga en CSV</li>
+        </ul>
+        <button type="button" disabled>Próximamente</button>
+      </aside>
+
+      <section id="alertas-pro" hidden>
+        <h2>Tus alertas</h2>
+        <p>Prototipo: acá van las alertas propias del plan Pro.</p>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <p>Prototipo. Datos de BYMA con 20 minutos de demora; no es una recomendación de inversión.</p>
+  </footer>
+</body>
+</html>
